@@ -130,16 +130,19 @@
     .btn-outline:hover { background: rgba(212,175,55,0.16); transform: translateY(-2px); }
 
     .countdown-wrap {
-      display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
-      background: rgba(14,22,38,0.88); border: 1px solid var(--border);
-      padding: 10px 22px; border-radius: 12px; backdrop-filter: blur(8px);
+      display: inline-flex; flex-direction: column; align-items: center; gap: 10px;
+      background: rgba(14,22,38,0.9); border: 1px solid var(--gold);
+      padding: 16px 28px; border-radius: 16px; backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
-    .countdown-label { font-size: 0.78rem; font-weight: 700; color: var(--gold-light); letter-spacing: 0.8px; text-transform: uppercase; }
-    .timer { display: flex; gap: 8px; }
+    .countdown-label { font-size: 0.86rem; font-weight: 800; color: var(--gold-light); letter-spacing: 0.6px; }
+    .countdown-sub { font-size: 0.8rem; color: #cbd5e1; }
+    .timer { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .time-box {
-      background: var(--card); border: 1px solid var(--border); padding: 4px 10px;
-      border-radius: 6px; font-weight: 800; font-size: 0.92rem; color: #fff; min-width: 46px;
+      background: var(--card); border: 1px solid var(--border); padding: 8px 14px;
+      border-radius: 10px; font-weight: 800; font-size: 1.05rem; color: #fff; min-width: 60px;
     }
+    .time-box span { display: block; font-size: 0.65rem; color: var(--gold-light); font-weight: 600; text-transform: uppercase; }
 
     /* Trust Strip */
     .trust-strip {
@@ -256,17 +259,15 @@
       background: var(--surface); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
 
-    /* Reviews & Info */
-    .reviews-grid, .info-section {
+    /* Info Section */
+    .info-section {
       max-width: 1240px; margin: 0 auto 52px; padding: 0 5%;
       display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;
     }
-    .review-card, .info-card {
+    .info-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: 0.25s;
     }
-    .review-card:hover, .info-card:hover { border-color: var(--gold); }
-    .review-card p { color: #cbd5e1; font-size: 0.88rem; margin: 8px 0 12px; font-style: italic; }
-    .reviewer { font-size: 0.82rem; font-weight: 700; color: var(--gold-light); }
+    .info-card:hover { border-color: var(--gold); }
     .info-card h3 { color: var(--gold); margin-bottom: 8px; font-size: 1.15rem; }
     .info-card p { color: var(--muted); font-size: 0.88rem; }
     .copy-btn {
@@ -390,12 +391,14 @@
       <button class="btn-outline" onclick="setCategoryByName('Combo')">View Combo Deals</button>
     </div>
     <div class="countdown-wrap">
-      <span class="countdown-label">🔥 Launch Flash Sale Ends In</span>
+      <span class="countdown-label">🚀 ১৪ দিন পর চালু হবে • Grand Launch Countdown</span>
       <div class="timer">
-        <div class="time-box" id="tHrs">12h</div>
-        <div class="time-box" id="tMin">45m</div>
-        <div class="time-box" id="tSec">30s</div>
+        <div class="time-box"><span id="tDays">14</span><span>Days</span></div>
+        <div class="time-box"><span id="tHrs">00</span><span>Hrs</span></div>
+        <div class="time-box"><span id="tMin">00</span><span>Min</span></div>
+        <div class="time-box"><span id="tSec">00</span><span>Sec</span></div>
       </div>
+      <span class="countdown-sub">Pre-orders & inquiries are open on our Facebook page!</span>
     </div>
   </section>
 
@@ -445,28 +448,6 @@
   </div>
 
   <section class="grid reveal" id="productGrid"></section>
-
-  <div class="section-head reveal">
-    <h2>What Our Customers Say</h2>
-    <p>Trusted by fashion lovers across Dhaka & all over Bangladesh.</p>
-  </div>
-  <div class="reviews-grid reveal">
-    <div class="review-card">
-      <div class="stars">★★★★★</div>
-      <p>"Fabric quality is honestly way better than the price! Delivery inside Dhaka took just 1 day."</p>
-      <div class="reviewer">— Rafiqul I., Dhanmondi</div>
-    </div>
-    <div class="review-card">
-      <div class="stars">★★★★★</div>
-      <p>"Ordered the couple combo as a gift. Packaging was super clean and sizes fit perfectly."</p>
-      <div class="reviewer">— Nusrat J., Banani</div>
-    </div>
-    <div class="review-card">
-      <div class="stars">★★★★★</div>
-      <p>"Smooth checkout and got 10% off with AUREL10. Definitely ordering again!"</p>
-      <div class="reviewer">— Tanvir A., Cumilla</div>
-    </div>
-  </div>
 
   <section class="info-section reveal">
     <div class="info-card">
@@ -847,13 +828,29 @@
       window.open(FB_PAGE_URL, "_blank");
     }
 
-    let secLeft = 12 * 3600 + 45 * 60 + 30;
-    setInterval(() => {
-      if (secLeft > 0) secLeft--;
-      document.getElementById("tHrs").textContent = `${Math.floor(secLeft / 3600)}h`;
-      document.getElementById("tMin").textContent = `${Math.floor((secLeft % 3600) / 60)}m`;
-      document.getElementById("tSec").textContent = `${secLeft % 60}s`;
-    }, 1000);
+    // 14-Day Persistent Launch Countdown
+    const LAUNCH_KEY = "aurel_launch_target_14d";
+    let launchTarget = localStorage.getItem(LAUNCH_KEY);
+    if (!launchTarget) {
+      launchTarget = Date.now() + (14 * 24 * 60 * 60 * 1000);
+      localStorage.setItem(LAUNCH_KEY, launchTarget);
+    } else {
+      launchTarget = Number(launchTarget);
+    }
+
+    function updateCountdown() {
+      const diff = Math.max(0, launchTarget - Date.now());
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById("tDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("tHrs").textContent = String(h).padStart(2, "0");
+      document.getElementById("tMin").textContent = String(m).padStart(2, "0");
+      document.getElementById("tSec").textContent = String(s).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
