@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurel BD — Grand Launch</title>
+  <style>
+    :root {
+      --bg: #0a1424;
+      --card: #12223a;
+      --gold: #d4af37;
+      --text: #f5f7fa;
+      --muted: #b6c2d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 6%; border-bottom: 1px solid rgba(212,175,55,0.25);
+    }
+    .brand { font-size: 1.4rem; font-weight: bold; color: var(--gold); letter-spacing: 1px; }
+    .btn {
+      display: inline-block; background: var(--gold); color: #0a1424;
+      padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: bold;
+    }
+    .hero { text-align: center; padding: 70px 6%; max-width: 820px; margin: auto; }
+    .hero h1 { font-size: 2.3rem; color: var(--gold); margin-bottom: 14px; }
+    .hero p { color: var(--muted); margin-bottom: 24px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px; padding: 20px 6% 70px; max-width: 1100px; margin: auto;
+    }
+    .card {
+      background: var(--card); border: 1px solid rgba(212,175,55,0.2);
+      border-radius: 12px; padding: 20px;
+    }
+    .card h3 { color: var(--gold); margin-bottom: 8px; }
+    .price { font-size: 1.1rem; font-weight: bold; margin: 10px 0; }
+    footer {
+      text-align: center; padding: 24px; color: var(--muted);
+      border-top: 1px solid rgba(212,175,55,0.2); font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">AB • AUREL BD</div>
+    <a id="fbLink" class="btn" href="https://facebook.com" target="_blank">Facebook Page</a>
+  </header>
+
+  <section class="hero">
+    <h1>15 Days Until Grand Launch</h1>
+    <p>100% authentic products, fast delivery across Dhaka & Bangladesh, and Cash on Delivery.</p>
+    <a id="msgHero" class="btn" href="https://m.me" target="_blank">Order via Messenger</a>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Signature Watch</h3>
+      <p>Minimalist gold-accented everyday timepiece.</p>
+      <div class="price">৳1,850</div>
+      <a class="btn order-btn" data-item="Signature Watch (৳1,850)" href="#">Order Now</a>
+    </div>
+    <div class="card">
+      <h3>Wireless Earbuds</h3>
+      <p>Clear sound with fast charging case.</p>
+      <div class="price">৳1,490</div>
+      <a class="btn order-btn" data-item="Wireless Earbuds (৳1,490)" href="#">Order Now</a>
+    </div>
+    <div class="card">
+      <h3>Daily Lifestyle Pack</h3>
+      <p>Curated essentials with quality check.</p>
+      <div class="price">৳2,200</div>
+      <a class="btn order-btn" data-item="Daily Lifestyle Pack (৳2,200)" href="#">Order Now</a>
+    </div>
+  </section>
+
+  <footer>© Aurel BD • Delivery: Dhaka ৳60 | Outside Dhaka ৳120</footer>
+
+  <script>
+    const FB_PAGE_URL = "https://www.facebook.com/"; // Replace with your Aurel BD page URL
+    const FB_MESSENGER_URL = "https://m.me/"; // Replace with your m.me/<page-username>
+
+    document.getElementById("fbLink").href = FB_PAGE_URL;
+    document.getElementById("msgHero").href = FB_MESSENGER_URL;
+
+    document.querySelectorAll(".order-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        const item = btn.getAttribute("data-item");
+        const text = encodeURIComponent(`Assalamu Alaikum Aurel BD, I want to order: ${item}`);
+        window.open(`${FB_MESSENGER_URL}?text=${text}`, "_blank");
+      });
+    });
+  </script>
+</body>
+</html>
