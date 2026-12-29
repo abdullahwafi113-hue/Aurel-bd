@@ -457,7 +457,7 @@
       </div>
       <div class="info-card">
         <h3>Payment</h3>
-        <p>Cash on Delivery & bKash Personal: <strong>01741770042</strong> (Ref: Your Name).</p>
+        <p>Cash on Delivery & bKash Personal: <strong>01741770042</strong> (Ref: Abdullah Wafi).</p>
         <button class="copy-btn" onclick="copyText('01741770042','bKash number copied!')">Copy bKash</button>
       </div>
     </div>
@@ -477,7 +477,7 @@
     </div>
     <div>
       <h4>Connect</h4>
-      <a href="https://www.facebook.com/profile.php?fb_profile_edit_entry_point=%7B%22click_point%22%3A%22edit_profile_button%22%2C%22feature%22%3A%22profile_header%22%7D&id=61596595762660&sk=about" target="_blank" rel="noopener">Facebook Page</a>
+      <a href="https://www.facebook.com/profile.php?id=61596595762660" target="_blank" rel="noopener">Facebook Page</a>
     </div>
   </footer>
 
@@ -602,7 +602,7 @@
 
         <div class="bkash-panel" id="bkashDirectFields">
           <div class="bkash-top">
-            <div>Send Money: <strong>01741770042</strong> (Personal)</div>
+            <div>Send Money: <strong>01741770042</strong> (Personal • Ref: Abdullah Wafi)</div>
             <button type="button" class="bkash-copy" onclick="copyText('01741770042','bKash number copied!')">Copy</button>
           </div>
           <input id="cSenderBkash" placeholder="Sender bKash Number (01XXXXXXXXX) *" />
@@ -624,10 +624,10 @@
   <script>
     const CONFIG = {
       bkashNumber: "01741770042",
+      bkashRef: "Abdullah Wafi",
       ownerEmail: "abdullahwafi113@gmail.com",
       fbPageName: "Aurel BD",
-      fbPageSlug: "aurelbd",
-      fbPageUrl: "https://www.facebook.com/profile.php?fb_profile_edit_entry_point=%7B%22click_point%22%3A%22edit_profile_button%22%2C%22feature%22%3A%22profile_header%22%7D&id=61596595762660&sk=about",
+      fbPageUrl: "https://www.facebook.com/profile.php?id=61596595762660",
       web3FormsKey: "b10b7c74-cd19-4100-a32e-1fdbfef9c146"
     };
 
@@ -822,7 +822,7 @@
       btn.textContent = method === "bkash_direct"
         ? "Confirm bKash Order & Notify Gmail"
         : method === "fb_messenger"
-          ? "Open FB Messenger with Product Link"
+          ? "Copy Order & Open Aurel BD Page"
           : "Confirm COD Order & Notify Gmail";
     }
 
@@ -838,12 +838,11 @@
         `Assalamu Alaikum (${CONFIG.fbPageName}), I want to order via bKash:\n` +
         `Items: ${itemsText}\n` +
         `Total: ৳${total}\n` +
-        `bKash Personal: ${CONFIG.bkashNumber}\n` +
+        `bKash Personal: ${CONFIG.bkashNumber} (Ref: ${CONFIG.bkashRef})\n` +
         `Link: ${window.location.href}`;
       navigator.clipboard?.writeText(msg).catch(() => {});
-      const url = `https://m.me/${encodeURIComponent(CONFIG.fbPageSlug)}?text=${encodeURIComponent(msg)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-      document.getElementById("checkoutMsg").textContent = "Message copied & FB Messenger opened. Send in inbox.";
+      window.open(CONFIG.fbPageUrl, "_blank", "noopener,noreferrer");
+      document.getElementById("checkoutMsg").textContent = "Order message copied! Paste it in Aurel BD Facebook inbox.";
     }
 
     async function placeOrder() {
@@ -878,7 +877,7 @@
         `Delivery Address: ${addr}\n` +
         `Sender bKash: ${senderBkash || "N/A"}\n` +
         `TrxID: ${trxId || "N/A"}\n` +
-        `Merchant bKash: ${CONFIG.bkashNumber}\n` +
+        `Merchant bKash: ${CONFIG.bkashNumber} (Ref: ${CONFIG.bkashRef})\n` +
         `Items: ${itemsText}\n` +
         `Subtotal: ৳${subtotal} | Delivery: ৳${delivery} | Total: ৳${total}\n` +
         `Page Link: ${window.location.href}`;
