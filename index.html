@@ -571,6 +571,7 @@
           <span>Total</span><span id="cTotal">৳60</span>
         </div>
         <button class="primary-pill" onclick="checkoutFB()">Save Order, Copy & Open FB Page</button>
+        <button type="button" class="secondary-pill" style="margin-top:6px;" onclick="payWithBkashAuto()">Pay with bKash (Automatic PGW)</button>
       </div>
     </div>
   </div>
@@ -740,7 +741,7 @@
       document.getElementById("orderCount").textContent = orders.length;
       const box = document.getElementById("ordersList");
       if (!orders.length) { box.innerHTML = `<p style="color:var(--muted);">No past orders yet.</p>`; return; }
-      box.innerHTML = orders.map((o, idx) => `<div class="order-card"><div class="order-top"><span>#${o.id}</span><span>${o.total}</span></div><div style="color:var(--muted);font-size:0.75rem;margin-bottom:6px;">${o.date} • ${o.items.length} item(s)</div><div style="margin-bottom:8px;">${o.items.map(i => `• ${i.title} (${i.variant}) ×${i.qty}`).join("<br>")}</div><button class="var-btn active" onclick="reorder(${idx})">Reorder Items</button></div>`).join("");
+      box.innerHTML = orders.map((o, idx) => `<div class="order-card"><div class="order-top"><span>#${o.id}</span><span>${o.total}</span></div><div style="color:var(--muted);font-size:0.75rem;margin-bottom:6px;">${o.date} • ${o.status || "Saved"} • ${o.items.length} item(s)</div><div style="margin-bottom:8px;">${o.items.map(i => `• ${i.title} (${i.variant}) ×${i.qty}`).join("<br>")}</div><button class="var-btn active" onclick="reorder(${idx})">Reorder Items</button></div>`).join("");
     }
     function reorder(idx) {
       const o = orders[idx]; if (!o || !Array.isArray(o.items)) return;
@@ -768,7 +769,7 @@
       const name = document.getElementById("cName").value.trim(), phone = document.getElementById("cPhone").value.trim(), addr = document.getElementById("cAddr").value.trim();
       if (!name || !phone || !addr) return alert("Fill name, phone, and address.");
       const total = document.getElementById("cTotal").textContent, orderId = "AB-" + Date.now().toString().slice(-6);
-      const orderObj = { id: orderId, date: new Date().toLocaleDateString(), total, items: cart.map(i => ({ ...i })) };
+      const orderObj = { id: orderId, date: new Date().toLocaleDateString(), total, status: "COD / FB", items: cart.map(i => ({ ...i })) };
       orders.unshift(orderObj); localStorage.setItem("aurel_orders", JSON.stringify(orders)); renderOrders();
       await saveOrderToCloud(orderObj);
 
@@ -778,6 +779,72 @@
       showToast(`Order #${orderId} saved & copied!`);
       window.open(FB_PAGE_URL, "_blank");
     }
+
+    async function payWithBkashAuto() {
+      if (!cart.length) return alert("Add a product first.");
+      const name = document.getElementById("cName").value.trim(), phone = document.getElementById("cPhone").value.trim(), addr = document.getElementById("cAddr").value.trim();
+      if (!name || !phone || !addr) return alert("Fill name, phone, and address.");
+
+      const totalText = document.getElementById("cTotal").textContent || "৳0";
+      const amount = Number(totalText.replace(/[^\d.]/g, ""));
+      const orderId = "AB-" + Date.now().toString().slice(-6);
+
+      const pendingOrder = { id: orderId, date: new Date().toLocaleDateString(), total: totalText, status: "Pending bKash", items: cart.map(i => ({ ...i })) };
+      orders.unshift(pendingOrder);
+      localStorage.setItem("aurel_orders", JSON.stringify(orders));
+      renderOrders();
+
+      showToast("Redirecting to bKash...");
+      try {
+        const res = await fetch("/api/bkash", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "create", amount, orderId })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.bkashURL) {
+          return alert(data.error || "bKash PGW is not configured yet.");
+        }
+        localStorage.setItem("aurel_pending_bkash_order", orderId);
+        window.location.href = data.bkashURL;
+      } catch {
+        alert("Could not reach /api/bkash. Deploy on Vercel with api/bkash.js first.");
+      }
+    }
+
+    (async function handleBkashReturn() {
+      const params = new URLSearchParams(window.location.search);
+      const status = params.get("status");
+      const paymentID = params.get("paymentID");
+      const orderId = params.get("orderId") || localStorage.getItem("aurel_pending_bkash_order");
+      if (!paymentID || status !== "success") return;
+
+      try {
+        const res = await fetch("/api/bkash", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "execute", paymentID })
+        });
+        const data = await res.json();
+        if (data?.transactionStatus === "Completed") {
+          const target = orders.find(o => o.id === orderId);
+          if (target) {
+            target.status = `Paid (TrxID: ${data.trxID || paymentID})`;
+            localStorage.setItem("aurel_orders", JSON.stringify(orders));
+            await saveOrderToCloud(target);
+          }
+          cart = [];
+          localStorage.setItem("aurel_cart", JSON.stringify(cart));
+          localStorage.removeItem("aurel_pending_bkash_order");
+          renderCart(); renderOrders();
+          showToast(`Payment completed! TrxID: ${data.trxID || paymentID}`);
+        } else {
+          showToast("bKash payment was not completed.");
+        }
+      } catch {
+        showToast("Could not verify bKash payment.");
+      }
+    })();
 
     const LAUNCH_KEY = "aurel_launch_target_14d", target = Number(localStorage.getItem(LAUNCH_KEY)) || (Date.now() + 14*24*3600*1000);
     localStorage.setItem(LAUNCH_KEY, target);
