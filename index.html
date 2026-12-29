@@ -28,6 +28,83 @@
     a { text-decoration: none; color: inherit; }
     button { font-family: inherit; }
 
+    /* Full-Screen Welcome Splash Overlay */
+    .welcome-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: #FFFFFF;
+      display: grid; grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .welcome-overlay.hidden {
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .welcome-left {
+      padding: 48px 8%;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      z-index: 2;
+      background: linear-gradient(90deg, #FFFFFF 82%, rgba(255,255,255,0) 100%);
+    }
+    .welcome-logo-ring {
+      width: 170px; height: 170px; border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: grid; place-items: center;
+      background: #FFFFFF;
+      box-shadow: 0 12px 32px rgba(196, 150, 42, 0.14);
+      margin-bottom: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+    .welcome-logo-ring img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .logo-fallback {
+      font-family: 'Cormorant Garamond', serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #A57B1A; line-height: 1;
+    }
+    .logo-fallback strong { font-size: 3.4rem; letter-spacing: -2px; }
+    .logo-fallback span { font-size: 0.95rem; letter-spacing: 3px; font-weight: 700; margin-top: 2px; }
+    .welcome-kicker {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 2.2px;
+      text-transform: uppercase; color: var(--gold-dark); margin-bottom: 8px;
+    }
+    .welcome-left h1 {
+      font-size: clamp(2.3rem, 4vw, 3.6rem);
+      color: var(--ink); line-height: 1.08; margin-bottom: 12px;
+    }
+    .welcome-left p {
+      font-size: 0.96rem; color: var(--muted); max-width: 420px; margin-bottom: 26px;
+    }
+    .welcome-cta {
+      background: var(--gold); color: #FFFFFF; border: none;
+      padding: 14px 32px; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(196, 150, 42, 0.28);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .welcome-cta:hover { background: var(--gold-dark); transform: translateY(-2px); }
+    .welcome-trust {
+      margin-top: 20px; font-size: 0.78rem; color: var(--muted); font-weight: 600;
+    }
+    .welcome-right {
+      position: relative; height: 100%; width: 100%; overflow: hidden;
+    }
+    .welcome-right img {
+      width: 100%; height: 100%; object-fit: cover; filter: brightness(1.02) saturate(0.92);
+    }
+    .welcome-right::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0.68) 28%, rgba(255,255,255,0.08) 100%);
+      z-index: 1;
+    }
+    @media (max-width: 860px) {
+      .welcome-overlay { grid-template-columns: 1fr; }
+      .welcome-right { position: absolute; inset: 0; opacity: 0.22; }
+      .welcome-right::before { background: rgba(255,255,255,0.55); }
+      .welcome-left { background: transparent; padding: 32px 6%; }
+    }
+
     /* Top Trust Bar */
     .trust-bar {
       background: #141414; color: #F9FAFB;
@@ -39,7 +116,7 @@
     .social-links { display: flex; gap: 12px; align-items: center; font-size: 0.82rem; }
     .social-links a:hover { color: #E5C158; }
 
-    /* Main Header (Static / Non-sticky so it stays at the top) */
+    /* Main Header (Static / Non-sticky) */
     header {
       position: relative; z-index: 140;
       background: rgba(255, 255, 255, 0.98);
@@ -326,6 +403,27 @@
 </head>
 <body>
 
+  <!-- Full-Screen Welcome Overlay (Shown once per session) -->
+  <div class="welcome-overlay hidden" id="welcomeOverlay">
+    <div class="welcome-left">
+      <div class="welcome-logo-ring">
+        <img src="logo.png" alt="Aurel BD Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="logo-fallback" style="display:none;">
+          <strong>AB</strong>
+          <span>AUREL BD</span>
+        </div>
+      </div>
+      <div class="welcome-kicker">Premium Shopping Destination</div>
+      <h1>Welcome to Aurel BD</h1>
+      <p>Shop smart, live better. Explore curated fashion, home living, and daily essentials crafted for you.</p>
+      <button class="welcome-cta" onclick="enterStore()">Explore Our Products →</button>
+      <div class="welcome-trust">★ Fast Delivery Across Bangladesh • 7-Day Easy Return • Secure Checkout</div>
+    </div>
+    <div class="welcome-right">
+      <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1400&q=80" alt="Aurel BD Store" />
+    </div>
+  </div>
+
   <!-- Top Trust Bar -->
   <div class="trust-bar">
     <div class="trust-items">
@@ -343,7 +441,7 @@
   <!-- Main Header -->
   <header>
     <div class="header-top">
-      <a href="#" class="brand">
+      <a href="#" class="brand" onclick="replayWelcome(); return false;" title="Show Welcome Screen">
         <div class="brand-mark">A</div>
         <div class="brand-text">
           <strong>Aurel BD</strong>
@@ -648,6 +746,26 @@
       launchDeadline: "2027-01-12T23:59:59+06:00"
     };
 
+    /* Welcome Overlay Logic (sessionStorage) */
+    function initWelcome() {
+      const seen = sessionStorage.getItem("aurel_welcome_seen");
+      const overlay = document.getElementById("welcomeOverlay");
+      if (!seen) {
+        overlay.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+      }
+    }
+    function enterStore() {
+      sessionStorage.setItem("aurel_welcome_seen", "true");
+      document.getElementById("welcomeOverlay").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+    function replayWelcome() {
+      sessionStorage.removeItem("aurel_welcome_seen");
+      document.getElementById("welcomeOverlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
     const PRODUCTS = [
       { id: 1, title: "Premium Hoodie", cat: "Clothing", price: 1999, oldPrice: 2499, rating: "4.8 (1.2k)", vars: ["M", "L", "XL"], img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80", desc: "Heavyweight fleece hoodie with clean silhouette." },
       { id: 2, title: "Minimalist Canvas Tote", cat: "Accessories", price: 790, oldPrice: 990, rating: "4.7 (420)", vars: ["Sand", "Black"], img: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80", desc: "Everyday structured bag with reinforced handles." },
@@ -947,6 +1065,8 @@
       document.getElementById("accountBtn").textContent = "👤 " + savedUser.name.split(" ")[0];
       document.getElementById("cName").value = savedUser.name;
     }
+
+    initWelcome();
     applyFilters();
     renderWish();
     renderCart();
