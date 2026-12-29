@@ -1,869 +1,303 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aurel BD — Department Store</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Aurel BD — Checkout</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #F7F5F0;
-      --surface: #FFFFFF;
-      --surface-alt: #EFECE5;
-      --ink: #111827;
-      --muted: #6B7280;
-      --gold: #B89122;
-      --border: #E5E0D5;
-      --success: #0F766E;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f6f7f9;
+      color: #111827;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--ink); line-height: 1.55; overflow-x: hidden; }
-    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
-    a { text-decoration: none; color: inherit; }
-    button { font-family: inherit; }
-
-    .announcement {
-      background: var(--ink); color: #F9FAFB;
-      padding: 8px 14px; font-size: 0.78rem; font-weight: 600; text-align: center;
-    }
-    .announcement strong { color: #E5C158; }
-
+    /* Non-sticky header */
     header {
-      position: relative; z-index: 140;
-      background: rgba(247, 245, 240, 0.94); backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 5%;
+      position: static;
+      background: #111827;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .header-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .brand {
-      display: flex; align-items: center; gap: 9px;
-      font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; font-weight: 700; color: var(--ink);
+    .auth-bar { display: flex; gap: 8px; align-items: center; }
+    .container {
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
-    .brand-mark {
-      background: var(--ink); color: #E5C158; width: 34px; height: 34px; border-radius: 50%;
-      display: grid; place-items: center; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.78rem; font-weight: 800;
-    }
-    .search-hero { flex: 1; min-width: 220px; }
-    .search-hero input {
-      width: 100%; padding: 11px 18px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 0.9rem; outline: none;
-    }
-    .search-hero input:focus { border-color: var(--ink); }
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .icon-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--ink);
-      padding: 9px 14px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; cursor: pointer;
-    }
-    .cart-btn {
-      background: var(--ink); color: #fff; border: none;
-      padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
-
-    .desktop-nav {
-      display: flex; gap: 22px; margin-top: 10px; padding-top: 10px;
-      border-top: 1px solid var(--border); align-items: center; flex-wrap: wrap;
-    }
-    .nav-item { position: relative; }
-    .nav-link {
-      font-size: 0.84rem; font-weight: 700; color: var(--ink); padding: 4px 0;
-      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; background: none; border: none;
-    }
-    .pill-soon {
-      font-size: 0.62rem; background: var(--surface-alt); color: var(--muted);
-      border: 1px solid var(--border); padding: 1px 6px; border-radius: 999px; font-weight: 700;
-    }
-    .mega-panel {
-      display: none; position: fixed; left: 5%; right: 5%; top: auto;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 22px; box-shadow: 0 20px 44px rgba(17,24,39,0.12); z-index: 200;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px;
-    }
-    .nav-item:hover .mega-panel { display: grid; }
-    .mega-panel h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 8px; }
-    .mega-panel a, .mega-panel button {
-      display: block; text-align: left; background: none; border: none;
-      font-size: 0.85rem; color: var(--ink); padding: 4px 0; cursor: pointer;
-    }
-
-    .mobile-menu-toggle { display: none; background: var(--surface); border: 1px solid var(--border); padding: 9px 13px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; }
-    .mobile-nav { display: none; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
-    .mobile-nav.open { display: block; }
-    .acc-btn {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 4px; background: none; border: none; border-bottom: 1px solid var(--border);
-      font-size: 0.9rem; font-weight: 700; color: var(--ink); cursor: pointer;
-    }
-    .acc-body { display: none; padding: 6px 0 12px 12px; }
-    .acc-body.open { display: flex; flex-direction: column; gap: 6px; }
-    @media (max-width: 860px) { .desktop-nav { display: none; } .mobile-menu-toggle { display: inline-flex; } }
-
-    .hero { max-width: 1320px; margin: 22px auto 0; padding: 0 5%; }
-    .hero-card {
-      position: relative; border-radius: 22px; overflow: hidden; min-height: 440px;
-      display: flex; align-items: center; padding: 52px 6%; color: #fff;
-      background: linear-gradient(90deg, rgba(17,24,39,0.84) 0%, rgba(17,24,39,0.42) 60%, rgba(17,24,39,0.15) 100%),
-                  url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
-    }
-    .hero-content { max-width: 560px; }
-    .hero-eyebrow { font-size: 0.72rem; font-weight: 800; letter-spacing: 1.6px; color: #E5C158; text-transform: uppercase; margin-bottom: 10px; display: block; }
-    .hero h1 { font-size: clamp(2.4rem, 4.8vw, 3.9rem); line-height: 1.05; margin-bottom: 12px; }
-    .hero p { color: #E5E7EB; font-size: 0.95rem; margin-bottom: 22px; }
-    .btn-dark {
-      background: #fff; color: var(--ink); border: none; padding: 13px 28px;
-      border-radius: 999px; font-weight: 800; font-size: 0.88rem; cursor: pointer;
-    }
-    .countdown-wrap {
-      margin-top: 24px; display: inline-flex; flex-direction: column; gap: 7px;
-      background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.22); padding: 12px 16px; border-radius: 14px;
-    }
-    .countdown-label { font-size: 0.76rem; font-weight: 700; color: #E5C158; }
-    .timer { display: flex; gap: 8px; }
-    .time-box { background: rgba(17,24,39,0.75); padding: 6px 11px; border-radius: 8px; font-weight: 800; min-width: 50px; text-align: center; }
-    .time-box span { display: block; font-size: 0.58rem; color: #D1D5DB; text-transform: uppercase; }
-
-    .section { max-width: 1320px; margin: 54px auto 0; padding: 0 5%; }
-    .section-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    .section-head h2 { font-size: clamp(1.9rem, 3.2vw, 2.5rem); line-height: 1.05; }
-    .section-head p { color: var(--muted); font-size: 0.88rem; }
-
-    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
-    .cat-tile {
-      position: relative; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--border); cursor: pointer; background: var(--surface);
-    }
-    .cat-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .cat-tile:hover img { transform: scale(1.06); }
-    .cat-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(180deg, transparent 45%, rgba(17,24,39,0.82) 100%);
-      display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; color: #fff;
-    }
-    .cat-overlay h3 { font-size: 1.45rem; line-height: 1.05; }
-    .cat-overlay span { font-size: 0.74rem; color: #E5C158; font-weight: 700; margin-top: 3px; }
-
-    .toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-    .filter-btn {
-      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-      padding: 8px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-    }
-    .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .select-box {
-      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 999px; font-size: 0.82rem; outline: none;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 20px; }
+    @media (max-width: 780px) { .container { grid-template-columns: 1fr; } }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; display: flex; flex-direction: column;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
     }
-    .img-wrap { position: relative; aspect-ratio: 4 / 5; background: var(--surface-alt); overflow: hidden; cursor: pointer; }
-    .img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .card:hover .img-wrap img { transform: scale(1.05); }
-    .tag {
-      position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.92);
-      color: var(--ink); font-size: 0.65rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
     }
-    .wish-btn {
-      position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 50%;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.92); cursor: pointer; font-size: 0.9rem;
+    button {
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .quick-add {
-      position: absolute; left: 10px; right: 10px; bottom: 10px;
-      background: var(--ink); color: #fff; border: none; border-radius: 999px;
-      padding: 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      opacity: 0; transform: translateY(10px); transition: 0.25s;
+    button.secondary { background: #e2136e; }
+    button.ghost { background: #374151; }
+    .radio-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
     }
-    .card:hover .quick-add { opacity: 1; transform: translateY(0); }
-    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .meta { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; display: flex; justify-content: space-between; }
-    .card-title { font-size: 0.98rem; font-weight: 700; cursor: pointer; }
-    .price-row { display: flex; align-items: center; gap: 8px; }
-    .price { font-weight: 800; font-size: 1.05rem; }
-    .old-price { font-size: 0.8rem; color: var(--muted); text-decoration: line-through; }
-    .variants { display: flex; gap: 5px; flex-wrap: wrap; margin-top: auto; }
-    .var-btn {
-      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--bg); font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    .radio-box input { width: auto; margin: 0; }
+    .bkash-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
     }
-    .var-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-
-    .feature-banner {
-      border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
-      background: var(--surface); display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    }
-    .feature-banner img { width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
-    .feature-copy { padding: 38px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-    .feature-copy h2 { font-size: 2.2rem; line-height: 1.08; }
-    .feature-copy p { color: var(--muted); font-size: 0.92rem; }
-
-    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
-    .info-card h3 { font-size: 1.4rem; margin-bottom: 6px; }
-    .info-card p { color: var(--muted); font-size: 0.88rem; }
-    .copy-btn {
-      margin-top: 10px; background: var(--ink); color: #fff; border: none;
-      padding: 7px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
-    }
-
-    footer {
-      margin-top: 64px; background: var(--surface-alt); border-top: 1px solid var(--border);
-      padding: 36px 5%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;
-      font-size: 0.86rem; color: var(--muted);
-    }
-    footer h4 { color: var(--ink); margin-bottom: 8px; font-size: 0.9rem; }
-    footer a { display: block; padding: 3px 0; text-decoration: underline; }
-
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(17,24,39,0.55); backdrop-filter: blur(4px); z-index: 300; }
-    .overlay.open { display: flex; }
-    .modal-wrap { align-items: center; justify-content: center; padding: 16px; }
-    .modal {
-      background: var(--surface); border-radius: 20px; max-width: 840px; width: 100%;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); overflow: hidden; position: relative; max-height: 92vh; overflow-y: auto;
-    }
-    .auth-modal { max-width: 480px; display: block; padding: 24px; }
-    .modal-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 1.2rem; z-index: 2; }
-    .modal img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-    .modal-body { padding: 26px; display: flex; flex-direction: column; gap: 10px; }
-    .spec-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.84rem; display: flex; flex-direction: column; gap: 5px; }
-
-    .drawer-wrap { justify-content: flex-end; }
-    .drawer { width: 100%; max-width: 430px; background: var(--surface); height: 100%; padding: 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .cart-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
-    .cart-item img { width: 48px; height: 60px; border-radius: 8px; object-fit: cover; }
-    .checkout-form input, .checkout-form select, .checkout-form textarea {
-      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.84rem; margin-bottom: 7px; outline: none;
-    }
-    .primary-pill { width: 100%; background: var(--ink); color: #fff; border: none; padding: 11px 14px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
-    .secondary-pill { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--border); padding: 10px 14px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
-
-    .tab-row { display: flex; gap: 6px; margin: 12px 0; }
-    .tab-btn { flex: 1; padding: 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
-    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .oauth-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
-    .oauth-btn { padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .oauth-btn:hover { border-color: var(--ink); background: var(--surface-alt); }
-    .otp-row { display: flex; gap: 8px; }
-    .otp-hint { font-size: 0.76rem; color: var(--success); margin-bottom: 8px; min-height: 18px; }
-    .status-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-alt); color: var(--ink); margin-top: 8px; }
-
-    .order-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 0.82rem; }
-    .order-top { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 4px; }
-
-    #toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px);
-      background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; z-index: 450; opacity: 0; transition: 0.25s;
-    }
-    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .bkash-box button { padding: 6px 10px; font-size: 12px; background: #be185d; }
+    .status { margin-top: 10px; font-size: 14px; color: #065f46; font-weight: 500; }
+    .note { font-size: 13px; color: #4b5563; margin: 6px 0 12px; }
   </style>
 </head>
 <body>
-
-  <div class="announcement">
-    Launching with <strong>Clothing, Accessories & Home</strong> • Code <strong>AUREL10</strong> • bKash: <strong>01741770042</strong>
-  </div>
-
-  <!-- 1. Header -->
   <header>
-    <div class="header-top">
-      <a href="#" class="brand"><span class="brand-mark">AB</span> AUREL BD</a>
-      <div class="search-hero">
-        <input type="text" id="searchInput" placeholder="Search Clothing, Accessories, Home..." oninput="applyFilters()" />
-      </div>
-      <div class="nav-actions">
-        <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰ Menu</button>
-        <button class="icon-btn" id="accountBtn" onclick="openAuthModal()">Sign Up / Login</button>
-        <button class="icon-btn" onclick="openDrawer('wishOverlay', true)">Saved ♡ (<span id="wishCount">0</span>)</button>
-        <button class="cart-btn" onclick="openDrawer('cartOverlay', true)">Cart (<span id="cartCount">0</span>)</button>
-      </div>
-    </div>
-
-    <!-- Desktop Mega Menu -->
-    <nav class="desktop-nav">
-      <div class="nav-item">
-        <button class="nav-link" onclick="filterByLaunchCat('Clothing')">Fashion ▾</button>
-        <div class="mega-panel">
-          <div><h4>Clothing (Live)</h4><button onclick="filterByLaunchCat('Clothing')">Men & Women</button><a href="#catalog">Kids (Phase 2)</a></div>
-          <div><h4>Accessories (Live)</h4><button onclick="filterByLaunchCat('Accessories')">Bags & Belts</button><a href="#catalog">Shoes (Phase 2)</a></div>
-          <div><h4>Launch Note</h4><p style="font-size:0.8rem;color:var(--muted);">Starting focused so catalog stays clean.</p></div>
-        </div>
-      </div>
-      <div class="nav-item">
-        <button class="nav-link" onclick="showToast('Electronics opens in Phase 2')">Electronics <span class="pill-soon">Soon</span></button>
-        <div class="mega-panel">
-          <div><h4>Gadgets</h4><span style="font-size:0.82rem;color:var(--muted);">Smartwatches & Audio</span></div>
-          <div><h4>Mobile Accessories</h4><span style="font-size:0.82rem;color:var(--muted);">Chargers & Cables</span></div>
-        </div>
-      </div>
-      <div class="nav-item">
-        <button class="nav-link" onclick="filterByLaunchCat('Home')">Home & Kitchen ▾</button>
-        <div class="mega-panel">
-          <div><h4>Home (Live)</h4><button onclick="filterByLaunchCat('Home')">Throws & Cushions</button><button onclick="filterByLaunchCat('Home')">Table Decor</button></div>
-          <div><h4>Kitchen</h4><span style="font-size:0.82rem;color:var(--muted);">Planned for next wave</span></div>
-        </div>
-      </div>
-      <div class="nav-item">
-        <button class="nav-link" onclick="showToast('Beauty & Care opens in Phase 2')">Beauty & Care <span class="pill-soon">Soon</span></button>
-      </div>
-      <div class="nav-item">
-        <button class="nav-link" onclick="showToast('Sports & Toys opens in Phase 2')">Sports & Toys <span class="pill-soon">Soon</span></button>
-      </div>
-    </nav>
-
-    <!-- Mobile Accordion Menu -->
-    <div class="mobile-nav" id="mobileNav">
-      <button class="acc-btn" onclick="toggleAcc(this)">Fashion (Clothing & Accessories) <span>+</span></button>
-      <div class="acc-body">
-        <button onclick="filterByLaunchCat('Clothing');toggleMobileMenu()">Clothing (Live)</button>
-        <button onclick="filterByLaunchCat('Accessories');toggleMobileMenu()">Accessories (Live)</button>
-      </div>
-      <button class="acc-btn" onclick="toggleAcc(this)">Home & Kitchen <span>+</span></button>
-      <div class="acc-body">
-        <button onclick="filterByLaunchCat('Home');toggleMobileMenu()">Home (Live)</button>
-      </div>
-      <button class="acc-btn" onclick="showToast('Electronics, Beauty & Toys coming after Phase 1')">Electronics, Beauty & Toys (Soon) <span>→</span></button>
+    <div><strong>AUREL BD</strong> — Curated Store</div>
+    <div class="auth-bar">
+      <span id="userStatus">Guest</span>
+      <button type="button" class="ghost" id="loginBtn">Supabase Login</button>
+      <button type="button" class="ghost" id="syncBtn">Cloud Sync</button>
     </div>
   </header>
 
-  <!-- 2. Hero Banner -->
-  <section class="hero">
-    <div class="hero-card">
-      <div class="hero-content">
-        <span class="hero-eyebrow">Department Store Architecture • Phase 1 Launch</span>
-        <h1>Department Living, Curated.</h1>
-        <p>Built for every category—launching cleanly with Clothing, Accessories, and Home.</p>
-        <button class="btn-dark" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Shop Launch Collection</button>
-        <div class="countdown-wrap">
-          <span class="countdown-label">🚀 ১৪ দিন পর চালু হবে • Countdown</span>
-          <div class="timer">
-            <div class="time-box"><span id="tDays">14</span><span>Days</span></div>
-            <div class="time-box"><span id="tHrs">00</span><span>Hrs</span></div>
-            <div class="time-box"><span id="tMin">00</span><span>Min</span></div>
-            <div class="time-box"><span id="tSec">00</span><span>Sec</span></div>
+  <main class="container">
+    <section class="card">
+      <h2>Order Summary</h2>
+      <p><strong>Product:</strong> <span id="prodName">Tailored Linen Overshirt</span></p>
+      <p><strong>Size / Qty:</strong> M × 1</p>
+      <label for="deliveryZone">Delivery Zone</label>
+      <select id="deliveryZone">
+        <option value="60" selected>Inside Dhaka (৳60)</option>
+        <option value="120">Outside Dhaka (৳120)</option>
+      </select>
+      <p><strong>Total Payable:</strong> <span id="totalDisplay">৳1710</span></p>
+      <p class="note">
+        অ্যালার্ট যাবে: <strong id="ownerEmailDisplay">abdullahwafi113@gmail.com</strong><br />
+        দ্রষ্টব্য: Automatic PGW বাটন আপাতত বন্ধ রাখা হয়েছে, কারণ Merchant/Sandbox API কী ছাড়া লাইভ পেমেন্ট কাজ করে না।
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Payment & Delivery</h2>
+
+      <label class="radio-box">
+        <input type="radio" name="payMethod" value="bkash_direct" checked />
+        <span>bKash Send Money (Website-এ TrxID + Gmail Alert)</span>
+      </label>
+
+      <label class="radio-box">
+        <input type="radio" name="payMethod" value="fb_messenger" />
+        <span>Pay with bKash via FB Messenger (Product Link সহ)</span>
+      </label>
+
+      <div id="bkashDirectBox">
+        <div class="bkash-box">
+          <div>
+            Send Money করুন: <strong id="merchantBkashText">01741770042</strong> (Personal)
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Category Tiles -->
-  <section class="section">
-    <div class="section-head">
-      <div><h2>Launch Categories</h2><p>Starting with 3 core departments; future categories are structured and ready.</p></div>
-    </div>
-    <div class="cat-grid">
-      <div class="cat-tile" onclick="filterByLaunchCat('Clothing')">
-        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" alt="Clothing">
-        <div class="cat-overlay"><h3>Clothing</h3><span>Active • Men & Women</span></div>
-      </div>
-      <div class="cat-tile" onclick="filterByLaunchCat('Accessories')">
-        <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80" alt="Accessories">
-        <div class="cat-overlay"><h3>Accessories</h3><span>Active • Bags & Essentials</span></div>
-      </div>
-      <div class="cat-tile" onclick="filterByLaunchCat('Home')">
-        <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80" alt="Home">
-        <div class="cat-overlay"><h3>Home</h3><span>Active • Decor & Linen</span></div>
-      </div>
-      <div class="cat-tile" onclick="showToast('Electronics, Beauty & Sports/Toys queued for Phase 2')">
-        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" alt="Coming Soon">
-        <div class="cat-overlay"><h3>More Departments</h3><span>Electronics • Beauty • Toys (Soon)</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. New Arrivals -->
-  <section class="section" id="catalog">
-    <div class="section-head">
-      <div><h2>New Arrivals</h2><p>Clean 4:5 photography with category-specific specs and filters.</p></div>
-    </div>
-    <div class="toolbar">
-      <div class="filters">
-        <button class="filter-btn active" onclick="setCat('All', this)">All Live</button>
-        <button class="filter-btn" onclick="setCat('Clothing', this)">Clothing</button>
-        <button class="filter-btn" onclick="setCat('Accessories', this)">Accessories</button>
-        <button class="filter-btn" onclick="setCat('Home', this)">Home</button>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <select id="attrFilter" class="select-box" onchange="applyFilters()">
-          <option value="all">All Sizes / Materials</option>
-          <option value="L">Size L</option>
-          <option value="Leather">Leather / Canvas</option>
-          <option value="Cotton">Cotton / Linen</option>
-        </select>
-        <select id="priceFilter" class="select-box" onchange="applyFilters()">
-          <option value="all">All Prices</option>
-          <option value="under1000">Under ৳1,000</option>
-          <option value="1000to2000">৳1,000 – ৳2,000</option>
-          <option value="above2000">৳2,000+</option>
-        </select>
-      </div>
-    </div>
-    <div class="grid" id="newArrivalsGrid"></div>
-  </section>
-
-  <!-- 5. Best Sellers -->
-  <section class="section">
-    <div class="section-head">
-      <div><h2>Best Sellers</h2><p>Highlighted once live sales pick up—curated picks ready for pre-order.</p></div>
-    </div>
-    <div class="grid" id="bestSellersGrid"></div>
-  </section>
-
-  <!-- 6. Spotlight Banner -->
-  <section class="section">
-    <div class="feature-banner">
-      <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80" alt="Home Spotlight">
-      <div class="feature-copy">
-        <span style="font-size:0.72rem;font-weight:800;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;">Category Spotlight • Home</span>
-        <h2>Calm, Tactile Home Pieces.</h2>
-        <p>Every Home item lists exact dimensions and material upfront so you know the fit before ordering.</p>
-        <div><button class="btn-dark" style="background:var(--ink);color:#fff;" onclick="filterByLaunchCat('Home')">Explore Home</button></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. Delivery, Return & Payment -->
-  <section class="section">
-    <div class="info-grid">
-      <div class="info-card">
-        <h3>Delivery</h3>
-        <p>Inside Dhaka: ৳60 (24–48 hrs) • Outside Dhaka: ৳120 (2–4 days). Free over ৳2,000.</p>
-      </div>
-      <div class="info-card">
-        <h3>Return & Exchange</h3>
-        <p>7-day size/fit exchange on Clothing & Accessories; open-box check on Home items.</p>
-      </div>
-      <div class="info-card">
-        <h3>Payment</h3>
-        <p>Cash on Delivery & bKash Personal: <strong>01741770042</strong> (Ref: Your Name).</p>
-        <button class="copy-btn" onclick="copyText('01741770042','bKash number copied!')">Copy bKash</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Footer -->
-  <footer>
-    <div>
-      <h4>Aurel BD</h4>
-      <p>Bashabo, Dhaka • Department Store Architecture</p>
-    </div>
-    <div>
-      <h4>Policies</h4>
-      <a href="#catalog">Shipping Policy</a>
-      <a href="#catalog">Return & Exchange</a>
-    </div>
-    <div>
-      <h4>Connect</h4>
-      <a href="https://www.facebook.com/profile.php?fb_profile_edit_entry_point=%7B%22click_point%22%3A%22edit_profile_button%22%2C%22feature%22%3A%22profile_header%22%7D&id=61596595762660&sk=about" target="_blank">Facebook Page</a>
-    </div>
-  </footer>
-
-  <div id="toast">Updated</div>
-
-  <!-- Product Detail Modal -->
-  <div class="overlay modal-wrap" id="detailModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal('detailModal')">×</button>
-      <img id="mImg" src="" alt="" />
-      <div class="modal-body">
-        <span id="mCat" style="font-size:0.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;"></span>
-        <h2 id="mTitle" style="font-size:2rem;line-height:1.08;"></h2>
-        <div id="mPrice" style="font-weight:800;font-size:1.25rem;"></div>
-        <p id="mDesc" style="color:var(--muted);font-size:0.88rem;"></p>
-        <div class="spec-box" id="mSpecs"></div>
-        <div class="variants" id="mVars"></div>
-        <button class="primary-pill" id="mAddBtn" style="margin-top:8px;">Add to Cart</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Sign Up / Login & Order History Modal -->
-  <div class="overlay modal-wrap" id="authModal">
-    <div class="modal auth-modal">
-      <button class="modal-close" onclick="closeModal('authModal')">×</button>
-      <h2 style="font-size:1.9rem;">Aurel BD Account</h2>
-      <p style="font-size:0.82rem;color:var(--muted);">Save addresses, sync orders across devices, and reorder easily.</p>
-      <div class="status-badge" id="cloudStatus">Mode: Local Demo (Add Supabase keys for Cloud Sync)</div>
-
-      <div id="loggedInBox" style="display:none;margin-top:12px;">
-        <div class="spec-box" style="margin-bottom:10px;">
-          <div><strong>Signed in as:</strong> <span id="userDisplay"></span></div>
-          <div><strong>Method:</strong> <span id="userMethod"></span></div>
-        </div>
-        <button class="primary-pill" style="margin-bottom:8px;" onclick="closeModal('authModal');openDrawer('ordersOverlay',true);">View Order History & Reorder</button>
-        <button class="secondary-pill" onclick="signOutUser()">Sign Out</button>
-      </div>
-
-      <div id="authFormsBox">
-        <div class="tab-row">
-          <button class="tab-btn active" id="tabEmail" onclick="switchAuthTab('email')">Email / Sign Up</button>
-          <button class="tab-btn" id="tabSms" onclick="switchAuthTab('sms')">Phone SMS OTP</button>
+          <button type="button" id="copyBkashBtn">Copy</button>
         </div>
 
-        <div class="oauth-grid">
-          <button class="oauth-btn" onclick="oauthLogin('google')">Google</button>
-          <button class="oauth-btn" onclick="oauthLogin('facebook')">Facebook</button>
-          <button class="oauth-btn" onclick="oauthLogin('apple')">Apple</button>
-        </div>
-
-        <div id="emailAuthForm" class="checkout-form">
-          <input id="authName" placeholder="Full Name *" />
-          <input id="authEmail" type="email" placeholder="Gmail / Email Address *" />
-          <input id="authPassword" type="password" placeholder="Password (6+ chars for Supabase)" />
-          <input id="authPhone" placeholder="Phone (01XXXXXXXXX)" />
-          <button class="primary-pill" onclick="emailSignUp()">Create Account / Sign In</button>
-        </div>
-
-        <div id="smsAuthForm" class="checkout-form" style="display:none;">
-          <input id="smsPhone" placeholder="Mobile Number (e.g., 017XXXXXXXX)" />
-          <div class="otp-row">
-            <input id="smsCode" placeholder="6-digit SMS code" style="margin-bottom:0;" />
-            <button type="button" class="icon-btn" onclick="sendDemoOtp()">Send OTP</button>
-          </div>
-          <div class="otp-hint" id="otpHint"></div>
-          <button class="primary-pill" onclick="verifyDemoOtp()">Verify & Sign In</button>
-        </div>
+        <input type="text" id="custName" placeholder="আপনার নাম" />
+        <input type="tel" id="custPhone" placeholder="আপনার মোবাইল নম্বর" />
+        <textarea id="custAddress" rows="3" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা (রোড, বাড়ি, এলাকা, জেলা)"></textarea>
+        <input type="tel" id="senderBkash" placeholder="যে bKash নম্বর থেকে টাকা পাঠিয়েছেন" />
+        <input type="text" id="bkashTrx" placeholder="Transaction ID (TrxID)" />
       </div>
-    </div>
-  </div>
 
-  <!-- Wishlist Drawer -->
-  <div class="overlay drawer-wrap" id="wishOverlay">
-    <div class="drawer">
-      <div class="drawer-head"><h3>Saved Items</h3><button onclick="openDrawer('wishOverlay',false)" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button></div>
-      <div id="wishList"></div>
-    </div>
-  </div>
+      <button type="button" class="secondary" id="confirmOrderBtn" style="width:100%;">
+        Confirm Order & Notify
+      </button>
+      <div class="status" id="statusMsg"></div>
+    </section>
+  </main>
 
-  <!-- Order History & Reorder Drawer -->
-  <div class="overlay drawer-wrap" id="ordersOverlay">
-    <div class="drawer">
-      <div class="drawer-head"><h3>Order History</h3><button onclick="openDrawer('ordersOverlay',false)" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button></div>
-      <div id="ordersList"></div>
-    </div>
-  </div>
-
-  <!-- Cart Drawer -->
-  <div class="overlay drawer-wrap" id="cartOverlay">
-    <div class="drawer">
-      <div class="drawer-head">
-        <h3>Shopping Cart</h3>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button class="icon-btn" style="padding:5px 10px;font-size:0.74rem;" onclick="openDrawer('cartOverlay',false);openDrawer('ordersOverlay',true);">History (<span id="orderCount">0</span>)</button>
-          <button onclick="openDrawer('cartOverlay',false)" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button>
-        </div>
-      </div>
-      <div id="cartList"></div>
-      <div class="checkout-form" style="border-top:1px solid var(--border);padding-top:10px;">
-        <input id="cName" placeholder="Full Name *" />
-        <input id="cPhone" placeholder="Phone (01XXXXXXXXX) *" />
-        <textarea id="cAddr" rows="2" placeholder="Full Delivery Address *"></textarea>
-        <select id="cArea" onchange="renderCart()">
-          <option value="60">Inside Dhaka (৳60)</option>
-          <option value="120">Outside Dhaka (৳120)</option>
-        </select>
-        <div style="display:flex;justify-content:space-between;font-weight:800;margin:8px 0;">
-          <span>Total</span><span id="cTotal">৳60</span>
-        </div>
-        <button class="primary-pill" onclick="checkoutFB()">Save Order, Copy & Open FB Page</button>
-        <button type="button" class="secondary-pill" style="margin-top:6px;" onclick="payWithBkashAuto()">Pay with bKash (Automatic PGW)</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // 1) Replace these two values with your Supabase Project URL & Anon Key
-    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const sb = (SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY" && window.supabase)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    const CONFIG = {
+      bkashNumber: "01741770042",
+      ownerEmail: "abdullahwafi113@gmail.com",
+      fbPageName: "Aurel BD",
+      fbPageSlug: "aurelbd", // m.me/ এর পরের অংশ (প্রয়োজনে পেজের আসল ইউজারনেম দিন)
+      web3FormsKey: "b10b7c74-cd19-4100-a32e-1fdbfef9c146",
+      supabaseUrl: "",
+      supabaseAnonKey: "",
+      basePrice: 1650
+    };
+
+    const sb = (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey)
+      ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey)
       : null;
 
-    const FB_PAGE_URL = "https://www.facebook.com/profile.php?fb_profile_edit_entry_point=%7B%22click_point%22%3A%22edit_profile_button%22%2C%22feature%22%3A%22profile_header%22%7D&id=61596595762660&sk=about";
-    const FALLBACK = "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=700&q=80";
+    document.getElementById("merchantBkashText").textContent = CONFIG.bkashNumber;
+    document.getElementById("ownerEmailDisplay").textContent = CONFIG.ownerEmail;
 
-    const products = [
-      { id: 1, title: "Heavyweight Cotton Tee", category: "Clothing", bestSeller: true, price: 690, oldPrice: 890, tag: "NEW", attr: "L Cotton", variants: ["S", "M", "L", "XL"], desc: "Clean everyday crew tee with structured collar.", meta: { Fabric: "240 GSM Combed Cotton", Color: "Warm Sand", SizeChart: "Chest: S 38\", M 40\", L 42\", XL 44\"" }, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80" },
-      { id: 2, title: "Tailored Linen Overshirt", category: "Clothing", bestSeller: false, price: 1590, oldPrice: 1990, tag: "EDIT", attr: "L Cotton", variants: ["M", "L", "XL"], desc: "Breathable layered shirt for day-to-evening wear.", meta: { Fabric: "Linen Blend", Color: "Stone", SizeChart: "Relaxed fit; true to size" }, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80" },
-      { id: 3, title: "Structured Everyday Tote", category: "Accessories", bestSeller: true, price: 1450, oldPrice: 1850, tag: "BEST", attr: "Leather", variants: ["Espresso", "Tan"], desc: "Minimal shoulder tote sized for daily essentials.", meta: { Material: "Vegan Leather", Color: "Espresso", Care: "Wipe with damp cloth" }, image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=700&q=80" },
-      { id: 4, title: "Canvas Weekender Pouch", category: "Accessories", bestSeller: false, price: 780, oldPrice: 980, tag: "NEW", attr: "Canvas", variants: ["Black", "Olive"], desc: "Compact zip organizer for chargers and travel basics.", meta: { Material: "Heavy Canvas", Color: "Olive", Hardware: "YKK-style zip" }, image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80" },
-      { id: 5, title: "Woven Throw Cushion Set", category: "Home", bestSeller: true, price: 1150, oldPrice: 1450, tag: "HOME", attr: "Cotton", variants: ["18x18 in", "20x20 in"], desc: "Textured cushion covers that soften living spaces.", meta: { Dimension: "18\" x 18\" (45x45 cm)", Material: "Slub Cotton", Closure: "Hidden zipper" }, image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=700&q=80" },
-      { id: 6, title: "Ceramic Table Vessel", category: "Home", bestSeller: false, price: 990, oldPrice: 1290, tag: "NEW", attr: "Ceramic", variants: ["Matte Chalk"], desc: "Sculptural vessel for dried stems or shelf styling.", meta: { Dimension: "22 cm H × 12 cm W", Material: "Glazed Ceramic", Use: "Indoor decor" }, image: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=700&q=80" }
-    ];
+    const zoneEl = document.getElementById("deliveryZone");
+    const totalEl = document.getElementById("totalDisplay");
+    const statusEl = document.getElementById("statusMsg");
+    const directBox = document.getElementById("bkashDirectBox");
 
-    function safeLoad(key, fallback) {
-      try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(fallback) ? (Array.isArray(v) ? v : fallback) : (v && typeof v === "object" ? v : fallback); }
-      catch { return fallback; }
+    function getTotal() {
+      return CONFIG.basePrice + Number(zoneEl.value || 0);
     }
-
-    let activeCat = "All", selVar = {};
-    let cart = safeLoad("aurel_cart", []), wish = safeLoad("aurel_wish", []), orders = safeLoad("aurel_orders", []);
-    let user = safeLoad("aurel_user", null), pendingOtp = "";
-
-    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); }
-    function copyText(txt, msg) { navigator.clipboard?.writeText(txt); showToast(msg); }
-    function toggleMobileMenu() { document.getElementById("mobileNav").classList.toggle("open"); }
-    function toggleAcc(btn) { btn.nextElementSibling.classList.toggle("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-    function setCat(cat, btn) { activeCat = cat; document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn)); applyFilters(); }
-    function filterByLaunchCat(cat) { activeCat = cat; document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.textContent === cat)); applyFilters(); document.getElementById("catalog").scrollIntoView({ behavior: "smooth" }); }
-
-    function cardHTML(p) {
-      if (!selVar[p.id]) selVar[p.id] = p.variants[0];
-      const wished = wish.includes(p.id);
-      return `<div class="card"><div class="img-wrap" onclick="openDetail(${p.id})"><span class="tag">${p.tag}</span><button class="wish-btn" onclick="event.stopPropagation();toggleWish(${p.id})">${wished ? "♥" : "♡"}</button><img src="${p.image}" alt="${p.title}" loading="lazy" onerror="this.src='${FALLBACK}'" /><button class="quick-add" onclick="event.stopPropagation();addToCart(${p.id})">+ Quick Add</button></div><div class="card-body"><div class="meta"><span>${p.category}</span><span>4:5 Frame</span></div><div class="card-title" onclick="openDetail(${p.id})">${p.title}</div><div class="price-row"><span class="price">৳${p.price}</span><span class="old-price">৳${p.oldPrice}</span></div><div class="variants">${p.variants.map(v => `<button class="var-btn ${selVar[p.id]===v?'active':''}" onclick="setVar(${p.id},'${v}',this)">${v}</button>`).join("")}</div></div></div>`;
+    function refreshTotal() {
+      totalEl.textContent = "৳" + getTotal();
     }
+    zoneEl.addEventListener("change", refreshTotal);
+    refreshTotal();
 
-    function applyFilters() {
-      const q = document.getElementById("searchInput").value.toLowerCase(), attr = document.getElementById("attrFilter").value, pf = document.getElementById("priceFilter").value;
-      const list = products.filter(p => (activeCat === "All" || p.category === activeCat) && (p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)) && (attr === "all" || p.attr.includes(attr) || p.variants.includes(attr)) && (pf === "all" || (pf==="under1000"&&p.price<1000) || (pf==="1000to2000"&&p.price>=1000&&p.price<=2000) || (pf==="above2000"&&p.price>2000)));
-      document.getElementById("newArrivalsGrid").innerHTML = list.length ? list.map(cardHTML).join("") : `<p style="color:var(--muted);">No matching items in active launch categories.</p>`;
-      document.getElementById("bestSellersGrid").innerHTML = products.filter(p => p.bestSeller).map(cardHTML).join("");
-    }
+    document.getElementById("copyBkashBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(CONFIG.bkashNumber);
+        statusEl.textContent = `bKash নম্বর ${CONFIG.bkashNumber} কপি হয়েছে।`;
+      } catch {
+        statusEl.textContent = "কপি করা যায়নি, নম্বরটি হাতে লিখে নিন।";
+      }
+    });
 
-    function setVar(id, v, el) { selVar[id] = v; el.parentElement.querySelectorAll(".var-btn").forEach(b => b.classList.remove("active")); el.classList.add("active"); }
-    function openDetail(id) {
-      const p = products.find(x => x.id === id); if (!p) return;
-      document.getElementById("mImg").src = p.image; document.getElementById("mCat").textContent = p.category; document.getElementById("mTitle").textContent = p.title;
-      document.getElementById("mPrice").textContent = `৳${p.price}`; document.getElementById("mDesc").textContent = p.desc;
-      document.getElementById("mSpecs").innerHTML = Object.entries(p.meta).map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`).join("");
-      document.getElementById("mVars").innerHTML = p.variants.map(v => `<button class="var-btn ${selVar[id]===v?'active':''}" onclick="setVar(${id},'${v}',this)">${v}</button>`).join("");
-      document.getElementById("mAddBtn").onclick = () => { addToCart(id); closeModal("detailModal"); };
-      document.getElementById("detailModal").classList.add("open");
-    }
+    document.querySelectorAll('input[name="payMethod"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const mode = document.querySelector('input[name="payMethod"]:checked').value;
+        directBox.style.display = mode === "bkash_direct" ? "block" : "none";
+      });
+    });
 
-    /* Auth + Supabase Cloud Sync */
-    function openAuthModal() { syncAuthUI(); document.getElementById("authModal").classList.add("open"); }
-    function syncAuthUI() {
-      const status = document.getElementById("cloudStatus");
-      status.textContent = sb ? "Mode: Supabase Cloud Connected" : "Mode: Local Demo (Add Supabase keys for Cloud Sync)";
-      const btn = document.getElementById("accountBtn");
-      if (user) {
-        btn.textContent = `Hi, ${(user.name || "Member").split(" ")[0]}`;
-        document.getElementById("loggedInBox").style.display = "block";
-        document.getElementById("authFormsBox").style.display = "none";
-        document.getElementById("userDisplay").textContent = `${user.name} (${user.contact})`;
-        document.getElementById("userMethod").textContent = user.method;
-        if (!document.getElementById("cName").value) document.getElementById("cName").value = user.name;
-        if (!document.getElementById("cPhone").value && user.phone) document.getElementById("cPhone").value = user.phone;
-      } else {
-        btn.textContent = "Sign Up / Login";
-        document.getElementById("loggedInBox").style.display = "none";
-        document.getElementById("authFormsBox").style.display = "block";
+    async function syncOrderToSupabase(payload) {
+      if (!sb) return;
+      try {
+        await sb.from("orders").insert([payload]);
+      } catch (e) {
+        console.warn("Supabase sync skipped:", e);
       }
     }
-    function switchAuthTab(tab) {
-      document.getElementById("tabEmail").classList.toggle("active", tab === "email");
-      document.getElementById("tabSms").classList.toggle("active", tab === "sms");
-      document.getElementById("emailAuthForm").style.display = tab === "email" ? "flex" : "none";
-      document.getElementById("smsAuthForm").style.display = tab === "sms" ? "flex" : "none";
-    }
-    function saveLocalUser(u) { user = u; localStorage.setItem("aurel_user", JSON.stringify(user)); syncAuthUI(); }
 
-    async function emailSignUp() {
-      const name = document.getElementById("authName").value.trim(), email = document.getElementById("authEmail").value.trim(), password = document.getElementById("authPassword").value, phone = document.getElementById("authPhone").value.trim();
-      if (!name || !email) return alert("Enter Name and Email.");
-      if (sb && password.length >= 6) {
-        let res = await sb.auth.signInWithPassword({ email, password });
-        if (res.error) res = await sb.auth.signUp({ email, password, options: { data: { full_name: name, phone } } });
-        if (res.error) return alert(res.error.message);
-        const u = res.data.user;
-        saveLocalUser({ id: u?.id, name: u?.user_metadata?.full_name || name, contact: email, phone, method: "Supabase Email" });
-        await syncOrdersFromCloud();
-        closeModal("authModal"); showToast("Signed in with Supabase"); return;
-      }
-      saveLocalUser({ name, contact: email, phone, method: "Email / Local Demo" });
-      closeModal("authModal"); showToast("Signed in (Local Demo)");
-    }
+    document.getElementById("confirmOrderBtn").addEventListener("click", async () => {
+      const mode = document.querySelector('input[name="payMethod"]:checked').value;
+      const prodName = document.getElementById("prodName").textContent.trim();
+      const amount = getTotal();
+      const productUrl = window.location.href;
 
-    async function oauthLogin(provider) {
-      if (sb && provider === "google") {
-        const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
-        if (error) alert(error.message);
+      if (mode === "fb_messenger") {
+        const msg =
+          `আসসালামু আলাইকুম (${CONFIG.fbPageName}), আমি এই প্রোডাক্টটি নিতে চাচ্ছি:\n` +
+          `Product: ${prodName}\n` +
+          `Total: ৳${amount}\n` +
+          `Link: ${productUrl}\n` +
+          `bKash পেমেন্ট (${CONFIG.bkashNumber}) ও ডেলিভারির জন্য নির্দেশনা দিন।`;
+
+        navigator.clipboard?.writeText(msg).catch(() => {});
+        const mUrl = `https://m.me/${encodeURIComponent(CONFIG.fbPageSlug)}?text=${encodeURIComponent(msg)}`;
+        window.open(mUrl, "_blank", "noopener,noreferrer");
+        statusEl.textContent = "প্রোডাক্ট লিংকসহ মেসেজ কপি হয়েছে এবং FB Messenger খোলা হয়েছে।";
         return;
       }
-      const label = provider.charAt(0).toUpperCase() + provider.slice(1);
-      saveLocalUser({ name: `${label} User`, contact: `${provider}@aurel-bd.local`, phone: "", method: `${label} Demo` });
-      closeModal("authModal"); showToast(`${label} signed in`);
-    }
 
-    function sendDemoOtp() {
-      const phone = document.getElementById("smsPhone").value.trim();
-      if (phone.length < 8) return alert("Enter a valid mobile number.");
-      pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById("otpHint").textContent = `Demo SMS OTP sent to ${phone}: ${pendingOtp}`;
-      showToast(`OTP: ${pendingOtp}`);
-    }
-    function verifyDemoOtp() {
-      const phone = document.getElementById("smsPhone").value.trim(), code = document.getElementById("smsCode").value.trim();
-      if (!pendingOtp || code !== pendingOtp) return alert("Enter the 6-digit OTP shown above.");
-      saveLocalUser({ name: "Verified Member", contact: phone, phone, method: "Phone SMS Verified" });
-      pendingOtp = ""; closeModal("authModal"); showToast("Phone verified");
-    }
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const senderBkash = document.getElementById("senderBkash").value.trim();
+      const trxId = document.getElementById("bkashTrx").value.trim();
 
-    async function signOutUser() {
-      if (sb) await sb.auth.signOut().catch(() => {});
-      user = null; localStorage.removeItem("aurel_user"); syncAuthUI(); showToast("Signed out");
-    }
-
-    async function syncOrdersFromCloud() {
-      if (!sb) return;
-      const { data: { user: sbUser } } = await sb.auth.getUser();
-      if (!sbUser) return;
-      const { data, error } = await sb.from("orders").select("order_code, total_text, items, created_at").order("created_at", { ascending: false });
-      if (error || !Array.isArray(data)) return;
-      orders = data.map(r => ({ id: r.order_code, date: new Date(r.created_at).toLocaleDateString(), total: r.total_text, items: r.items || [] }));
-      localStorage.setItem("aurel_orders", JSON.stringify(orders));
-      renderOrders();
-    }
-
-    async function saveOrderToCloud(orderObj) {
-      if (!sb) return;
-      const { data: { user: sbUser } } = await sb.auth.getUser();
-      if (!sbUser) return;
-      await sb.from("orders").insert({ user_id: sbUser.id, order_code: orderObj.id, total_text: orderObj.total, items: orderObj.items }).catch(() => {});
-    }
-
-    function toggleWish(id) { wish = wish.includes(id) ? wish.filter(x => x !== id) : [...wish, id]; localStorage.setItem("aurel_wish", JSON.stringify(wish)); applyFilters(); renderWish(); }
-    function renderWish() {
-      document.getElementById("wishCount").textContent = wish.length;
-      document.getElementById("wishList").innerHTML = wish.length ? wish.map(id => { const p = products.find(x => x.id === id); return p ? `<div class="cart-item"><img src="${p.image}" alt=""><div style="flex:1"><strong>${p.title}</strong><br><small>৳${p.price}</small></div><button class="var-btn active" onclick="addToCart(${p.id});openDrawer('wishOverlay',false)">Add</button></div>` : ""; }).join("") : `<p style="color:var(--muted);">No saved items.</p>`;
-    }
-
-    function renderOrders() {
-      document.getElementById("orderCount").textContent = orders.length;
-      const box = document.getElementById("ordersList");
-      if (!orders.length) { box.innerHTML = `<p style="color:var(--muted);">No past orders yet.</p>`; return; }
-      box.innerHTML = orders.map((o, idx) => `<div class="order-card"><div class="order-top"><span>#${o.id}</span><span>${o.total}</span></div><div style="color:var(--muted);font-size:0.75rem;margin-bottom:6px;">${o.date} • ${o.status || "Saved"} • ${o.items.length} item(s)</div><div style="margin-bottom:8px;">${o.items.map(i => `• ${i.title} (${i.variant}) ×${i.qty}`).join("<br>")}</div><button class="var-btn active" onclick="reorder(${idx})">Reorder Items</button></div>`).join("");
-    }
-    function reorder(idx) {
-      const o = orders[idx]; if (!o || !Array.isArray(o.items)) return;
-      o.items.forEach(item => { const ex = cart.find(c => c.id === item.id && c.variant === item.variant); if (ex) ex.qty += item.qty; else cart.push({ ...item }); });
-      localStorage.setItem("aurel_cart", JSON.stringify(cart)); renderCart(); openDrawer("ordersOverlay", false); openDrawer("cartOverlay", true); showToast("Previous order added to cart");
-    }
-
-    function addToCart(id) {
-      const p = products.find(x => x.id === id); if (!p) return;
-      const variant = selVar[id] || p.variants[0], ex = cart.find(i => i.id === id && i.variant === variant);
-      if (ex) ex.qty += 1; else cart.push({ id: p.id, title: p.title, price: p.price, image: p.image, variant, qty: 1 });
-      localStorage.setItem("aurel_cart", JSON.stringify(cart)); renderCart(); showToast(`${p.title} added`); openDrawer("cartOverlay", true);
-    }
-    function renderCart() {
-      document.getElementById("cartCount").textContent = cart.reduce((s,i)=>s+i.qty,0);
-      document.getElementById("cartList").innerHTML = cart.length ? cart.map((i,idx) => `<div class="cart-item"><img src="${i.image}" alt=""><div style="flex:1"><strong>${i.title}</strong><br><small>${i.variant} × ${i.qty}</small></div><button class="var-btn" onclick="remCart(${idx})">×</button></div>`).join("") : `<p style="color:var(--muted);">Cart is empty.</p>`;
-      const sub = cart.reduce((s,i)=>s+i.price*i.qty,0), del = sub === 0 || sub >= 2000 ? 0 : Number(document.getElementById("cArea").value);
-      document.getElementById("cTotal").textContent = `৳${sub + del}`;
-    }
-    function remCart(idx) { cart.splice(idx,1); localStorage.setItem("aurel_cart", JSON.stringify(cart)); renderCart(); }
-    function openDrawer(id, open) { document.getElementById(id).classList.toggle("open", open); if (id==="wishOverlay") renderWish(); if (id==="ordersOverlay") renderOrders(); }
-
-    async function checkoutFB() {
-      if (!cart.length) return alert("Add a product first.");
-      const name = document.getElementById("cName").value.trim(), phone = document.getElementById("cPhone").value.trim(), addr = document.getElementById("cAddr").value.trim();
-      if (!name || !phone || !addr) return alert("Fill name, phone, and address.");
-      const total = document.getElementById("cTotal").textContent, orderId = "AB-" + Date.now().toString().slice(-6);
-      const orderObj = { id: orderId, date: new Date().toLocaleDateString(), total, status: "COD / FB", items: cart.map(i => ({ ...i })) };
-      orders.unshift(orderObj); localStorage.setItem("aurel_orders", JSON.stringify(orders)); renderOrders();
-      await saveOrderToCloud(orderObj);
-
-      const lines = cart.map(i => `• ${i.title} (${i.variant}) x${i.qty} = ৳${i.price*i.qty}`).join("\n");
-      const msg = `AUREL BD ORDER #${orderId}\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}\n\n${lines}\nTotal: ${total}\nbKash: 01741770042`;
-      navigator.clipboard?.writeText(msg);
-      showToast(`Order #${orderId} saved & copied!`);
-      window.open(FB_PAGE_URL, "_blank");
-    }
-
-    async function payWithBkashAuto() {
-      if (!cart.length) return alert("Add a product first.");
-      const name = document.getElementById("cName").value.trim(), phone = document.getElementById("cPhone").value.trim(), addr = document.getElementById("cAddr").value.trim();
-      if (!name || !phone || !addr) return alert("Fill name, phone, and address.");
-
-      const totalText = document.getElementById("cTotal").textContent || "৳0";
-      const amount = Number(totalText.replace(/[^\d.]/g, ""));
-      const orderId = "AB-" + Date.now().toString().slice(-6);
-
-      const pendingOrder = { id: orderId, date: new Date().toLocaleDateString(), total: totalText, status: "Pending bKash", items: cart.map(i => ({ ...i })) };
-      orders.unshift(pendingOrder);
-      localStorage.setItem("aurel_orders", JSON.stringify(orders));
-      renderOrders();
-
-      showToast("Redirecting to bKash...");
-      try {
-        const res = await fetch("/api/bkash", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "create", amount, orderId })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.bkashURL) {
-          return alert(data.error || "bKash PGW is not configured yet.");
-        }
-        localStorage.setItem("aurel_pending_bkash_order", orderId);
-        window.location.href = data.bkashURL;
-      } catch {
-        alert("Could not reach /api/bkash. Deploy on Vercel with api/bkash.js first.");
+      if (!name || !phone || !address || !senderBkash || !trxId) {
+        statusEl.textContent = "সব তথ্য, Sender bKash নম্বর এবং TrxID পূরণ করুন।";
+        return;
       }
-    }
 
-    (async function handleBkashReturn() {
-      const params = new URLSearchParams(window.location.search);
-      const status = params.get("status");
-      const paymentID = params.get("paymentID");
-      const orderId = params.get("orderId") || localStorage.getItem("aurel_pending_bkash_order");
-      if (!paymentID || status !== "success") return;
+      statusEl.textContent = `${CONFIG.ownerEmail}-এ নোটিফিকেশন পাঠানো হচ্ছে...`;
+
+      const payload = {
+        customer_name: name,
+        customer_phone: phone,
+        delivery_address: address,
+        sender_bkash: senderBkash,
+        trx_id: trxId,
+        amount,
+        product_name: prodName,
+        product_url: productUrl,
+        merchant_bkash: CONFIG.bkashNumber,
+        created_at: new Date().toISOString()
+      };
+
+      await syncOrderToSupabase(payload);
+
+      const message =
+        `নতুন bKash পেমেন্ট অর্ডার এসেছে (${CONFIG.fbPageName}):\n` +
+        `এই নম্বর (${senderBkash}) থেকে এই মানুষ (${name}) এই ঠিকানা (${address}) থেকে ৳${amount} পেমেন্ট করেছে।\n\n` +
+        `Customer Phone: ${phone}\n` +
+        `Merchant bKash: ${CONFIG.bkashNumber}\n` +
+        `TrxID: ${trxId}\n` +
+        `Product: ${prodName}\n` +
+        `Link: ${productUrl}`;
 
       try {
-        const res = await fetch("/api/bkash", {
+        const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "execute", paymentID })
+          body: JSON.stringify({
+            access_key: CONFIG.web3FormsKey,
+            subject: `New bKash Order: ${name} (৳${amount}) - TrxID: ${trxId}`,
+            from_name: "Aurel BD Checkout",
+            email: CONFIG.ownerEmail,
+            message
+          })
         });
         const data = await res.json();
-        if (data?.transactionStatus === "Completed") {
-          const target = orders.find(o => o.id === orderId);
-          if (target) {
-            target.status = `Paid (TrxID: ${data.trxID || paymentID})`;
-            localStorage.setItem("aurel_orders", JSON.stringify(orders));
-            await saveOrderToCloud(target);
-          }
-          cart = [];
-          localStorage.setItem("aurel_cart", JSON.stringify(cart));
-          localStorage.removeItem("aurel_pending_bkash_order");
-          renderCart(); renderOrders();
-          showToast(`Payment completed! TrxID: ${data.trxID || paymentID}`);
-        } else {
-          showToast("bKash payment was not completed.");
-        }
+        statusEl.textContent = data.success
+          ? `অর্ডার ও TrxID রিসিভ হয়েছে! ${CONFIG.ownerEmail}-এ নোটিফিকেশন পাঠানো হয়েছে।`
+          : "Web3Forms Key যাচাই করুন, ইমেইল পাঠানো যায়নি।";
       } catch {
-        showToast("Could not verify bKash payment.");
+        statusEl.textContent = "নেটওয়ার্ক সমস্যা হয়েছে, আবার চেষ্টা করুন।";
       }
-    })();
+    });
 
-    const LAUNCH_KEY = "aurel_launch_target_14d", target = Number(localStorage.getItem(LAUNCH_KEY)) || (Date.now() + 14*24*3600*1000);
-    localStorage.setItem(LAUNCH_KEY, target);
-    setInterval(() => {
-      const d = Math.max(0, target - Date.now());
-      tDays.textContent = String(Math.floor(d/86400000)).padStart(2,"0"); tHrs.textContent = String(Math.floor((d/3600000)%24)).padStart(2,"0");
-      tMin.textContent = String(Math.floor((d/60000)%60)).padStart(2,"0"); tSec.textContent = String(Math.floor((d/1000)%60)).padStart(2,"0");
-    }, 1000);
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      if (!sb) return alert("Supabase URL/Key আগে CONFIG-এ বসান।");
+      const email = prompt("আপনার ইমেইল দিন:");
+      if (!email) return;
+      const { error } = await sb.auth.signInWithOtp({ email });
+      alert(error ? error.message : "ইমেইলে Magic Link পাঠানো হয়েছে।");
+    });
 
-    if (sb) {
-      sb.auth.onAuthStateChange(async (_event, session) => {
-        if (session?.user) {
-          saveLocalUser({ id: session.user.id, name: session.user.user_metadata?.full_name || session.user.email || "Member", contact: session.user.email || "", phone: session.user.user_metadata?.phone || "", method: "Supabase Session" });
-          await syncOrdersFromCloud();
-        }
-      });
-    }
-
-    applyFilters(); renderCart(); renderWish(); renderOrders(); syncAuthUI();
+    document.getElementById("syncBtn").addEventListener("click", () => {
+      statusEl.textContent = sb ? "Supabase ক্লায়েন্ট প্রস্তুত।" : "Local mode চালু আছে।";
+    });
   </script>
 </body>
 </html>
