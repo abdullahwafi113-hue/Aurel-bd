@@ -477,7 +477,7 @@
     </div>
     <div>
       <h4>Connect</h4>
-      <a href="https://www.facebook.com/profile.php?id=61596595762660" target="_blank" rel="noopener">Facebook Page</a>
+      <a href="https://www.facebook.com/aurelbdstore/" target="_blank" rel="noopener">Facebook Page</a>
     </div>
   </footer>
 
@@ -627,7 +627,8 @@
       bkashRef: "Abdullah Wafi",
       ownerEmail: "abdullahwafi113@gmail.com",
       fbPageName: "Aurel BD",
-      fbPageUrl: "https://www.facebook.com/profile.php?id=61596595762660",
+      fbUsername: "aurelbdstore",
+      fbPageUrl: "https://www.facebook.com/aurelbdstore/",
       web3FormsKey: "b10b7c74-cd19-4100-a32e-1fdbfef9c146"
     };
 
@@ -822,7 +823,7 @@
       btn.textContent = method === "bkash_direct"
         ? "Confirm bKash Order & Notify Gmail"
         : method === "fb_messenger"
-          ? "Copy Order & Open Aurel BD Page"
+          ? "Open FB Messenger with Product Link"
           : "Confirm COD Order & Notify Gmail";
     }
 
@@ -840,9 +841,12 @@
         `Total: ৳${total}\n` +
         `bKash Personal: ${CONFIG.bkashNumber} (Ref: ${CONFIG.bkashRef})\n` +
         `Link: ${window.location.href}`;
+
       navigator.clipboard?.writeText(msg).catch(() => {});
-      window.open(CONFIG.fbPageUrl, "_blank", "noopener,noreferrer");
-      document.getElementById("checkoutMsg").textContent = "Order message copied! Paste it in Aurel BD Facebook inbox.";
+      const messengerUrl = `https://m.me/${CONFIG.fbUsername}?text=${encodeURIComponent(msg)}`;
+      window.open(messengerUrl, "_blank", "noopener,noreferrer");
+      document.getElementById("checkoutMsg").textContent =
+        "Messenger inbox opened! If text didn't auto-fill, just Paste & Send.";
     }
 
     async function placeOrder() {
