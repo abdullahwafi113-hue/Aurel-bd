@@ -1,824 +1,1077 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aurel BD | Premium Fashion</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  
-  <!-- MediaPipe -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
-
+  <title>Aurel BD — Shop Smart. Live Better.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --cream: #f8f1e9;
-      --gold: #c9a227;
-      --dark: #1a1a1a;
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --surface-alt: #EFEAE0;
+      --ink: #171717;
+      --muted: #6B655B;
+      --gold: #C4962A;
+      --gold-dark: #A57B1A;
+      --border: #E5DEC9;
+      --success: #0F766E;
+      --danger: #DC2626;
+      --bkash: #E2136E;
     }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--cream);
-      color: var(--dark);
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--ink); line-height: 1.5; overflow-x: hidden; }
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; }
+
+    /* Full-Screen Welcome Splash Overlay */
+    .welcome-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: #FFFFFF;
+      display: grid; grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
     }
-    .font-display { font-family: 'Playfair Display', serif; }
-    
-    /* ===== Realistic Hanger Rail ===== */
-    .hanger-rail {
-      position: relative;
-      height: 420px;
-      background: linear-gradient(180deg, #f5ebe0 0%, #efe6d9 100%);
-      border-radius: 16px;
+    .welcome-overlay.hidden {
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .welcome-left {
+      padding: 48px 8%;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      z-index: 2;
+      background: linear-gradient(90deg, #FFFFFF 82%, rgba(255,255,255,0) 100%);
+    }
+    .welcome-logo-ring {
+      width: 170px; height: 170px; border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: grid; place-items: center;
+      background: #FFFFFF;
+      box-shadow: 0 12px 32px rgba(196, 150, 42, 0.14);
+      margin-bottom: 24px;
       overflow: hidden;
-      box-shadow: inset 0 8px 20px rgba(0,0,0,0.06);
-    }
-    .rail-bar {
-      position: absolute;
-      top: 48px;
-      left: 0;
-      right: 0;
-      height: 8px;
-      background: linear-gradient(90deg, #b8860b, #daa520, #b8860b);
-      border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(184,134,11,0.4);
-      z-index: 10;
-    }
-    .hanger-scroll {
-      display: flex;
-      gap: 48px;
-      padding: 80px 40px 40px;
-      overflow-x: auto;
-      scroll-behavior: smooth;
-      height: 100%;
-      scrollbar-width: none;
-    }
-    .hanger-scroll::-webkit-scrollbar { display: none; }
-    
-    .hanger-item {
-      flex-shrink: 0;
-      width: 200px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
       position: relative;
     }
-    .hanger-item:hover {
-      transform: translateY(-12px) scale(1.03);
+    .welcome-logo-ring img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
-    .hanger-hook {
-      width: 28px;
-      height: 40px;
-      margin: 0 auto 6px;
-      background: linear-gradient(135deg, #d4af37, #b8860b);
-      clip-path: polygon(30% 0%, 70% 0%, 100% 40%, 85% 100%, 15% 100%, 0% 40%);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    .logo-fallback {
+      font-family: 'Cormorant Garamond', serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #A57B1A; line-height: 1;
     }
-    .garment-img {
-      width: 180px;
-      height: 240px;
-      object-fit: contain;
-      filter: drop-shadow(0 12px 20px rgba(0,0,0,0.18));
-      transition: filter 0.3s;
+    .logo-fallback strong { font-size: 3.4rem; letter-spacing: -2px; }
+    .logo-fallback span { font-size: 0.95rem; letter-spacing: 3px; font-weight: 700; margin-top: 2px; }
+    .welcome-kicker {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 2.2px;
+      text-transform: uppercase; color: var(--gold-dark); margin-bottom: 8px;
     }
-    .hanger-item:hover .garment-img {
-      filter: drop-shadow(0 18px 28px rgba(0,0,0,0.25));
+    .welcome-left h1 {
+      font-size: clamp(2.3rem, 4vw, 3.6rem);
+      color: var(--ink); line-height: 1.08; margin-bottom: 12px;
     }
-    
-    /* Big background text */
-    .bg-text {
-      position: absolute;
-      font-size: clamp(80px, 18vw, 180px);
-      font-weight: 700;
-      color: rgba(0,0,0,0.04);
-      letter-spacing: -4px;
-      pointer-events: none;
-      user-select: none;
-      z-index: 0;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      white-space: nowrap;
+    .welcome-left p {
+      font-size: 0.96rem; color: var(--muted); max-width: 420px; margin-bottom: 26px;
     }
-
-    /* Virtual Try-On Modal */
-    #tryon-modal {
-      backdrop-filter: blur(12px);
+    .welcome-cta {
+      background: var(--gold); color: #FFFFFF; border: none;
+      padding: 14px 32px; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(196, 150, 42, 0.28);
+      transition: transform 0.2s ease, background 0.2s ease;
     }
-    #tryon-canvas, #tryon-video {
-      max-width: 100%;
-      border-radius: 12px;
+    .welcome-cta:hover { background: var(--gold-dark); transform: translateY(-2px); }
+    .welcome-trust {
+      margin-top: 20px; font-size: 0.78rem; color: var(--muted); font-weight: 600;
     }
-    
-    /* 360 Bag */
-    .bag-360 {
-      transition: transform 0.1s linear;
-      cursor: grab;
+    .welcome-right {
+      position: relative; height: 100%; width: 100%; overflow: hidden;
     }
-    .bag-360:active { cursor: grabbing; }
-
-    /* Smooth section transitions */
-    .section { display: none; }
-    .section.active { display: block; animation: fadeIn 0.4s ease; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+    .welcome-right img {
+      width: 100%; height: 100%; object-fit: cover; filter: brightness(1.02) saturate(0.92);
+    }
+    .welcome-right::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0.68) 28%, rgba(255,255,255,0.08) 100%);
+      z-index: 1;
+    }
+    @media (max-width: 860px) {
+      .welcome-overlay { grid-template-columns: 1fr; }
+      .welcome-right { position: absolute; inset: 0; opacity: 0.22; }
+      .welcome-right::before { background: rgba(255,255,255,0.55); }
+      .welcome-left { background: transparent; padding: 32px 6%; }
     }
 
-    /* Welcome overlay */
-    #welcome {
-      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    /* Top Trust Bar */
+    .trust-bar {
+      background: #141414; color: #F9FAFB;
+      padding: 8px 5%; font-size: 0.78rem; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
+    .trust-items { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .trust-items span { color: #E5C158; margin-right: 4px; }
+    .social-links { display: flex; gap: 12px; align-items: center; font-size: 0.82rem; }
+    .social-links a:hover { color: #E5C158; }
+
+    /* Main Header (Static / Non-sticky) */
+    header {
+      position: relative; z-index: 140;
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 5%;
+    }
+    .header-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #1A1A1A, #3A2E12);
+      color: #E5C158; display: grid; place-items: center;
+      font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700;
+      border: 1px solid rgba(229, 193, 88, 0.45);
+    }
+    .brand-text strong { display: block; font-family: 'Cormorant Garamond', serif; font-size: 1.55rem; line-height: 1; }
+    .brand-text small { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+
+    .search-box {
+      flex: 1; min-width: 240px; display: flex; align-items: center;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
+    }
+    .search-box input {
+      flex: 1; border: none; background: transparent; padding: 11px 18px;
+      font-size: 0.9rem; color: var(--ink); outline: none;
+    }
+    .search-btn {
+      background: var(--gold); color: #fff; border: none; padding: 11px 20px;
+      font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .search-btn:hover { background: var(--gold-dark); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+      padding: 9px 15px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill-btn:hover { border-color: var(--gold); }
+    .cart-pill {
+      background: var(--gold); color: #fff; border: none;
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+    .cart-pill:hover { background: var(--gold-dark); }
+
+    /* Category Bar */
+    .cat-bar {
+      display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .all-cat-btn {
+      background: var(--gold); color: #fff; border: none; border-radius: 10px;
+      padding: 9px 16px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    }
+    .cat-tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      padding: 8px 10px; font-size: 0.86rem; font-weight: 700; color: var(--ink); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .cat-tab.active, .cat-tab:hover { border-bottom-color: var(--gold); color: var(--gold-dark); }
+    .soon-tag {
+      font-size: 0.62rem; background: var(--surface-alt); color: var(--muted);
+      padding: 1px 6px; border-radius: 999px; font-weight: 700;
+    }
+
+    /* Container */
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 0 5%; }
+
+    /* Hero Banner */
+    .hero-section { margin-top: 18px; }
+    .hero-banner {
+      position: relative; border-radius: 22px; overflow: hidden; min-height: 410px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+      padding: 44px 5%; color: #fff; border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 82% 45%, rgba(229, 193, 88, 0.22), transparent 42%),
+        linear-gradient(95deg, rgba(16, 16, 16, 0.94) 0%, rgba(24, 22, 18, 0.82) 55%, rgba(16, 16, 16, 0.66) 100%),
+        url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(229, 193, 88, 0.16); border: 1px solid rgba(229, 193, 88, 0.45);
+      color: #F3D478; padding: 5px 13px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .hero-banner h1 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); line-height: 1.04; margin-bottom: 12px; }
+    .hero-banner h1 span { color: #E5C158; }
+    .hero-banner p { color: #E5E7EB; font-size: 0.96rem; max-width: 520px; margin-bottom: 22px; }
+    .hero-cta {
+      background: var(--gold); color: #fff; border: none; padding: 13px 28px;
+      border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
+    .hero-cta:hover { background: var(--gold-dark); }
+    .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+    .discount-ring {
+      background: rgba(20, 20, 20, 0.85); border: 2px solid #E5C158;
+      border-radius: 20px; padding: 18px 24px; text-align: center;
+    }
+    .discount-ring small { display: block; font-size: 0.72rem; letter-spacing: 1px; color: #E5C158; font-weight: 800; }
+    .discount-ring strong { font-size: 2.3rem; font-weight: 800; color: #fff; line-height: 1.05; }
+    .countdown-box {
+      background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 10px 14px;
+    }
+    .countdown-box div { font-size: 0.72rem; color: #F3D478; font-weight: 700; margin-bottom: 6px; }
+    .timer-row { display: flex; gap: 6px; }
+    .t-cell { background: #141414; padding: 5px 9px; border-radius: 8px; text-align: center; min-width: 46px; }
+    .t-cell span { display: block; font-weight: 800; font-size: 0.92rem; }
+    .t-cell small { font-size: 0.56rem; color: #D1D5DB; }
+
+    /* Realistic Category Photo Strip */
+    .icon-strip {
+      margin-top: 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 12px;
+    }
+    .icon-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      background: transparent; border: none; cursor: pointer; padding: 6px; border-radius: 14px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .icon-tile:hover { background: var(--bg); transform: translateY(-2px); }
+    .cat-thumb {
+      width: 68px; height: 68px; border-radius: 18px; overflow: hidden;
+      border: 1.5px solid var(--border); background: var(--surface-alt);
+      box-shadow: 0 6px 14px rgba(23, 23, 23, 0.06);
+    }
+    .cat-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .icon-tile span { font-size: 0.8rem; font-weight: 700; color: var(--ink); text-align: center; }
+
+    /* 3-Card Promo Strip */
+    .promo-strip {
+      margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;
+    }
+    .promo-card {
+      border-radius: 18px; padding: 20px 22px; color: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border: 1px solid var(--border);
+    }
+    .promo-dark { background: linear-gradient(120deg, #171717, #33270d); }
+    .promo-cream { background: linear-gradient(120deg, #FFFDF7, #F4E6C1); color: var(--ink); }
+    .promo-card h3 { font-size: 1.45rem; line-height: 1.05; }
+    .promo-card p { font-size: 0.8rem; opacity: 0.85; margin-top: 4px; }
+    .promo-btn {
+      background: var(--gold); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Catalog + Help Row */
+    .section { margin-top: 34px; }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .sec-head h2 { font-size: 1.85rem; display: flex; align-items: center; gap: 10px; }
+    .sec-head h2::before {
+      content: ""; width: 5px; height: 24px; border-radius: 999px; background: var(--gold); display: inline-block;
+    }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .filter-pill {
+      background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-pill.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+    .select-pill {
+      background: var(--surface); border: 1px solid var(--border); color: var(--ink);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; outline: none;
+    }
+
+    .catalog-layout { display: grid; grid-template-columns: 1fr 270px; gap: 18px; align-items: start; }
+    @media (max-width: 1080px) { .catalog-layout { grid-template-columns: 1fr; } }
+
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+    .p-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 7px; position: relative;
+    }
+    .p-img {
+      position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden;
+      background: var(--bg); cursor: pointer;
+    }
+    .p-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .p-card:hover .p-img img { transform: scale(1.05); }
+    .disc-badge {
+      position: absolute; top: 8px; left: 8px; background: var(--danger); color: #fff;
+      font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    }
+    .wish-icon {
+      position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.92); cursor: pointer; font-size: 0.9rem;
+    }
+    .p-title { font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .rating { font-size: 0.76rem; color: var(--gold-dark); font-weight: 700; }
+    .rating span { color: var(--muted); font-weight: 500; }
+    .price-line { display: flex; align-items: center; gap: 7px; }
+    .price-now { font-weight: 800; font-size: 1rem; }
+    .price-was { font-size: 0.78rem; color: var(--muted); text-decoration: line-through; }
+    .vars { display: flex; gap: 4px; flex-wrap: wrap; }
+    .v-chip {
+      border: 1px solid var(--border); background: var(--bg); border-radius: 8px;
+      padding: 2px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .v-chip.active { background: #171717; color: #fff; border-color: #171717; }
+    .add-btn {
+      margin-top: auto; width: 100%; background: var(--gold); color: #fff; border: none;
+      padding: 9px; border-radius: 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+    .add-btn:hover { background: var(--gold-dark); }
+
+    /* Need Help Card */
+    .help-card {
+      background: linear-gradient(180deg, #FFF5D6 0%, #F7DFA0 100%);
+      border: 1px solid #E5C158; border-radius: 20px; padding: 22px 18px; text-align: center;
+    }
+    .help-bot {
+      width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 24px; overflow: hidden;
+      background: #fff; border: 2px solid var(--gold);
+    }
+    .help-bot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .help-card h3 { font-size: 1.7rem; line-height: 1.05; }
+    .help-card p { font-size: 0.84rem; color: var(--muted); margin: 8px 0 14px; }
+    .chat-btn {
+      width: 100%; background: #171717; color: #fff; border: none; padding: 11px 14px;
+      border-radius: 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    }
+
+    /* Info Strip */
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .info-card h3 { font-size: 1.35rem; margin-bottom: 5px; }
+    .info-card p { font-size: 0.86rem; color: var(--muted); }
+
+    footer {
+      margin-top: 48px; background: var(--surface); border-top: 1px solid var(--border);
+      padding: 32px 5%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px;
+      font-size: 0.85rem; color: var(--muted);
+    }
+    footer h4 { color: var(--ink); margin-bottom: 8px; }
+    footer a { display: block; padding: 3px 0; text-decoration: underline; }
+
+    /* Drawers & Modals */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(17,24,39,0.55); backdrop-filter: blur(4px); z-index: 300; }
+    .overlay.open { display: flex; }
+    .modal-wrap { align-items: center; justify-content: center; padding: 16px; }
+    .modal {
+      background: var(--surface); border-radius: 20px; max-width: 820px; width: 100%;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); overflow: hidden; position: relative; max-height: 92vh; overflow-y: auto;
+    }
+    .auth-modal { max-width: 460px; display: block; padding: 24px; }
+    .modal-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 1.2rem; z-index: 2; }
+    .modal img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .modal-body { padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+    .drawer-wrap { justify-content: flex-end; }
+    .drawer { width: 100%; max-width: 440px; background: var(--surface); height: 100%; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .cart-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+    .cart-item img { width: 48px; height: 60px; border-radius: 8px; object-fit: cover; }
+    .form-box input, .form-box select, .form-box textarea {
+      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 0.84rem; margin-bottom: 7px; outline: none;
+    }
+    .coupon-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .coupon-row input { margin-bottom: 0; }
+    .coupon-btn { background: #171717; color: #fff; border: none; border-radius: 9px; padding: 0 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .pay-choice {
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+      font-size: 0.82rem; font-weight: 700; margin-bottom: 7px; cursor: pointer;
+    }
+    .pay-choice input { width: auto; margin: 0; }
+    .bkash-panel { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.8rem; }
+    .bkash-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .bkash-copy { background: var(--bkash); color: #fff; border: none; padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .primary-pill { width: 100%; background: #171717; color: #fff; border: none; padding: 11px 14px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+    .bkash-pill { width: 100%; background: var(--bkash); color: #fff; border: none; padding: 11px 14px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; cursor: pointer; margin-top: 4px; }
+    .secondary-pill { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--border); padding: 10px 14px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer; margin-top: 6px; }
+    .order-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 0.82rem; }
+
+    #toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #171717; color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; z-index: 450; opacity: 0; transition: 0.25s;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
   </style>
 </head>
-<body class="min-h-screen">
+<body>
 
-  <!-- ===== WELCOME OVERLAY ===== -->
-  <div id="welcome" class="fixed inset-0 z-[100] flex items-center justify-center text-white">
-    <div class="text-center px-6">
-      <h1 class="font-display text-5xl md:text-7xl mb-4 tracking-tight">AUREL</h1>
-      <p class="text-lg md:text-xl opacity-80 mb-8 tracking-widest">PREMIUM BANGLADESHI FASHION</p>
-      <button onclick="closeWelcome()" class="px-10 py-3 border border-white/40 hover:bg-white hover:text-black transition-all duration-300 tracking-widest text-sm">
-        ENTER STORE
-      </button>
+  <!-- Full-Screen Welcome Overlay (Shown once per session) -->
+  <div class="welcome-overlay hidden" id="welcomeOverlay">
+    <div class="welcome-left">
+      <div class="welcome-logo-ring">
+        <img src="logo.png" alt="Aurel BD Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="logo-fallback" style="display:none;">
+          <strong>AB</strong>
+          <span>AUREL BD</span>
+        </div>
+      </div>
+      <div class="welcome-kicker">Premium Shopping Destination</div>
+      <h1>Welcome to Aurel BD</h1>
+      <p>Shop smart, live better. Explore curated fashion, home living, and daily essentials crafted for you.</p>
+      <button class="welcome-cta" onclick="enterStore()">Explore Our Products →</button>
+      <div class="welcome-trust">★ Fast Delivery Across Bangladesh • 7-Day Easy Return • Secure Checkout</div>
+    </div>
+    <div class="welcome-right">
+      <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=1400&q=80" alt="Aurel BD Store" />
     </div>
   </div>
 
-  <!-- ===== HEADER ===== -->
-  <header class="sticky top-0 z-50 bg-[#f8f1e9]/95 backdrop-blur border-b border-black/5">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="font-display text-2xl tracking-widest cursor-pointer" onclick="showSection('home')">AUREL</div>
-      <nav class="hidden md:flex gap-8 text-sm tracking-wide">
-        <button onclick="showSection('clothing')" class="hover:text-[#c9a227] transition">Clothing</button>
-        <button onclick="showSection('bags')" class="hover:text-[#c9a227] transition">Bags</button>
-        <button onclick="showSection('jewellery')" class="hover:text-[#c9a227] transition">Jewellery</button>
-        <button onclick="showSection('electronics')" class="hover:text-[#c9a227] transition">Electronics</button>
-        <button onclick="showSection('home')" class="hover:text-[#c9a227] transition">Home</button>
-      </nav>
-      <div class="flex items-center gap-4">
-        <button onclick="toggleCart()" class="relative">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span id="cart-count" class="absolute -top-2 -right-2 bg-[#c9a227] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
-        </button>
+  <!-- Top Trust Bar -->
+  <div class="trust-bar">
+    <div class="trust-items">
+      <div><span>🚚</span> Free Delivery on orders over ৳1000</div>
+      <div><span>🛡️</span> 7-Day Return Policy</div>
+      <div><span>🎧</span> 24/7 Customer Support</div>
+    </div>
+    <div class="social-links">
+      <span>Follow Us:</span>
+      <a href="https://www.facebook.com/aurelbdstore/" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://m.me/aurelbdstore" target="_blank" rel="noopener">Messenger</a>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header>
+    <div class="header-top">
+      <a href="#" class="brand" onclick="replayWelcome(); return false;" title="Show Welcome Screen">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <strong>Aurel BD</strong>
+          <small>Shop Smart. Live Better.</small>
+        </div>
+      </a>
+
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="Search for products..." oninput="applyFilters()" />
+        <button class="search-btn" onclick="applyFilters()">🔍</button>
       </div>
+
+      <div class="nav-actions">
+        <button class="pill-btn" id="accountBtn" onclick="openAuthModal()">👤 Sign Up / Login</button>
+        <button class="pill-btn" onclick="openDrawer('wishOverlay', true)">♡ Wishlist (<span id="wishCount">0</span>)</button>
+        <button class="cart-pill" onclick="openDrawer('cartOverlay', true)">🛒 Cart (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="cat-bar">
+      <button class="all-cat-btn" onclick="filterByCat('All')">☰ All Categories ▾</button>
+      <button class="cat-tab active" onclick="filterByCat('All', this)">Home</button>
+      <button class="cat-tab" onclick="filterByCat('Clothing', this)">Fashion</button>
+      <button class="cat-tab" onclick="showToast('Electronics opens in Phase 2')">Electronics <span class="soon-tag">Soon</span></button>
+      <button class="cat-tab" onclick="showToast('Beauty & Care opens in Phase 2')">Beauty & Care <span class="soon-tag">Soon</span></button>
+      <button class="cat-tab" onclick="filterByCat('Home', this)">Home & Living</button>
+      <button class="cat-tab" onclick="filterByCat('Accessories', this)">Bags & Accessories</button>
+      <button class="cat-tab" onclick="openDrawer('ordersOverlay', true)">Orders</button>
     </div>
   </header>
 
-  <!-- ===== MAIN CONTENT ===== -->
-  <main class="max-w-7xl mx-auto px-4 py-8">
-
-    <!-- HOME / CATEGORIES -->
-    <section id="section-home" class="section active">
-      <div class="text-center mb-16 pt-8">
-        <h2 class="font-display text-4xl md:text-6xl mb-4">Discover Aurel</h2>
-        <p class="text-black/60 max-w-xl mx-auto">Premium clothing, bags & lifestyle products crafted for modern Bangladesh.</p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div onclick="showSection('clothing')" class="group relative h-72 rounded-2xl overflow-hidden cursor-pointer">
-          <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-          <div class="absolute inset-0 bg-black/30 flex items-end p-6">
-            <div>
-              <h3 class="font-display text-3xl text-white">Clothing</h3>
-              <p class="text-white/80 text-sm">Men & Women Collection</p>
-            </div>
-          </div>
-        </div>
-        <div onclick="showSection('bags')" class="group relative h-72 rounded-2xl overflow-hidden cursor-pointer">
-          <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-          <div class="absolute inset-0 bg-black/30 flex items-end p-6">
-            <div>
-              <h3 class="font-display text-3xl text-white">Bags</h3>
-              <p class="text-white/80 text-sm">360° View Available</p>
-            </div>
-          </div>
-        </div>
-        <div onclick="showSection('jewellery')" class="group relative h-72 rounded-2xl overflow-hidden cursor-pointer">
-          <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-          <div class="absolute inset-0 bg-black/30 flex items-end p-6">
-            <div>
-              <h3 class="font-display text-3xl text-white">Jewellery</h3>
-              <p class="text-white/80 text-sm">Elegant Collection</p>
-            </div>
-          </div>
-        </div>
-        <div onclick="showSection('electronics')" class="group relative h-72 rounded-2xl overflow-hidden cursor-pointer">
-          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-          <div class="absolute inset-0 bg-black/30 flex items-end p-6">
-            <div>
-              <h3 class="font-display text-3xl text-white">Electronics</h3>
-              <p class="text-white/80 text-sm">Gadgets & Accessories</p>
-            </div>
-          </div>
-        </div>
-        <div onclick="showSection('home')" class="group relative h-72 rounded-2xl overflow-hidden cursor-pointer md:col-span-2">
-          <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
-          <div class="absolute inset-0 bg-black/30 flex items-end p-6">
-            <div>
-              <h3 class="font-display text-3xl text-white">Home Living</h3>
-              <p class="text-white/80 text-sm">Decor & Essentials</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== CLOTHING SECTION ===== -->
-    <section id="section-clothing" class="section">
-      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+  <main class="wrap">
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <div class="hero-banner">
         <div>
-          <h2 class="font-display text-4xl md:text-5xl">Clothing</h2>
-          <p class="text-black/50 mt-1">Hanger Collection • Realistic View</p>
+          <div class="hero-badge">★ Welcome to Aurel BD</div>
+          <h1>Elevate Your Style<br><span>With Aurel BD</span></h1>
+          <p>Discover premium quality products at the best prices across Bangladesh—with bKash, COD & instant Messenger ordering.</p>
+          <button class="hero-cta" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
         </div>
-        <div class="flex gap-2 flex-wrap">
-          <button onclick="setGender('men')" id="btn-men" class="px-5 py-2 rounded-full text-sm border border-black/20 bg-black text-white">Men</button>
-          <button onclick="setGender('women')" id="btn-women" class="px-5 py-2 rounded-full text-sm border border-black/20">Women</button>
-        </div>
-      </div>
 
-      <!-- Sub categories -->
-      <div id="subcats" class="flex gap-3 mb-6 overflow-x-auto pb-2"></div>
-
-      <!-- Hanger Rail -->
-      <div class="hanger-rail relative mb-10">
-        <div class="bg-text" id="bg-label">AUREL</div>
-        <div class="rail-bar"></div>
-        <div class="hanger-scroll" id="hanger-list"></div>
-      </div>
-
-      <!-- Selected Product Detail -->
-      <div id="product-detail" class="hidden bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-black/5">
-        <div class="grid md:grid-cols-2 gap-8">
-          <div>
-            <img id="detail-img" src="" class="w-full max-h-96 object-contain rounded-xl" />
+        <div class="hero-side">
+          <div class="discount-ring">
+            <small>UP TO</small>
+            <strong>50% OFF</strong>
           </div>
-          <div>
-            <h3 id="detail-name" class="font-display text-3xl mb-2"></h3>
-            <p id="detail-price" class="text-2xl text-[#c9a227] mb-4"></p>
-            <p id="detail-desc" class="text-black/60 mb-6"></p>
-            
-            <div class="mb-6">
-              <p class="text-sm font-medium mb-2">Size</p>
-              <div class="flex gap-2" id="size-options">
-                <button class="size-btn w-12 h-12 border rounded-lg hover:border-black" data-size="S">S</button>
-                <button class="size-btn w-12 h-12 border rounded-lg hover:border-black" data-size="M">M</button>
-                <button class="size-btn w-12 h-12 border rounded-lg hover:border-black" data-size="L">L</button>
-                <button class="size-btn w-12 h-12 border rounded-lg hover:border-black" data-size="XL">XL</button>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-3">
-              <button onclick="addToCart()" class="px-8 py-3 bg-black text-white rounded-full hover:bg-black/80 transition">Add to Cart</button>
-              <button onclick="openTryOn()" class="px-8 py-3 border border-black rounded-full hover:bg-black hover:text-white transition flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                Virtual Try-On
-              </button>
+          <div class="countdown-box">
+            <div>Launch Offer Ends In</div>
+            <div class="timer-row">
+              <div class="t-cell"><span id="tDays">00</span><small>DAYS</small></div>
+              <div class="t-cell"><span id="tHrs">00</span><small>HRS</small></div>
+              <div class="t-cell"><span id="tMin">00</span><small>MIN</small></div>
+              <div class="t-cell"><span id="tSec">00</span><small>SEC</small></div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Realistic Category Photo Strip -->
+      <div class="icon-strip">
+        <button class="icon-tile" onclick="filterByCat('Clothing')">
+          <div class="cat-thumb"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=400&q=80" alt="Fashion"></div>
+          <span>Fashion</span>
+        </button>
+        <button class="icon-tile" onclick="showToast('Electronics queued for Phase 2')">
+          <div class="cat-thumb"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80" alt="Electronics"></div>
+          <span>Electronics</span>
+        </button>
+        <button class="icon-tile" onclick="showToast('Beauty & Care queued for Phase 2')">
+          <div class="cat-thumb"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=400&q=80" alt="Beauty & Care"></div>
+          <span>Beauty & Care</span>
+        </button>
+        <button class="icon-tile" onclick="filterByCat('Home')">
+          <div class="cat-thumb"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=400&q=80" alt="Home & Living"></div>
+          <span>Home & Living</span>
+        </button>
+        <button class="icon-tile" onclick="filterByCat('Accessories')">
+          <div class="cat-thumb"><img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=400&q=80" alt="Bags"></div>
+          <span>Bags</span>
+        </button>
+        <button class="icon-tile" onclick="openDrawer('ordersOverlay', true)">
+          <div class="cat-thumb"><img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=400&q=80" alt="Track Order"></div>
+          <span>Track Order</span>
+        </button>
+        <button class="icon-tile" onclick="openAuthModal()">
+          <div class="cat-thumb"><img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=80" alt="Offers"></div>
+          <span>Offers</span>
+        </button>
+      </div>
+
+      <!-- 3-Card Promo Strip -->
+      <div class="promo-strip">
+        <div class="promo-card promo-dark">
+          <div>
+            <h3>👑 Aurel Premium Club</h3>
+            <p>Get exclusive offers & rewards!</p>
+          </div>
+          <button class="promo-btn" onclick="openAuthModal()">Join Now →</button>
+        </div>
+        <div class="promo-card promo-cream">
+          <div>
+            <h3>🏷️ Flat 10% OFF</h3>
+            <p>On your first order • Code: <strong>AUREL10</strong></p>
+          </div>
+          <button class="promo-btn" onclick="applyPresetCoupon()">Use Code</button>
+        </div>
+        <div class="promo-card promo-dark">
+          <div>
+            <h3>🛵 Fast & Reliable Delivery</h3>
+            <p>Across Bangladesh • bKash & COD</p>
+          </div>
+          <button class="promo-btn" onclick="openDrawer('ordersOverlay', true)">Track Order →</button>
+        </div>
+      </div>
     </section>
 
-    <!-- ===== BAGS ===== -->
-    <section id="section-bags" class="section">
-      <h2 class="font-display text-4xl mb-2">Bags</h2>
-      <p class="text-black/50 mb-8">Click & drag to rotate 360°</p>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="bags-grid"></div>
+    <!-- Featured Products + Help Sidebar -->
+    <section class="section" id="catalog">
+      <div class="sec-head">
+        <h2>Our Featured Products</h2>
+        <div class="toolbar">
+          <button class="filter-pill active" onclick="filterByCat('All', this)">All</button>
+          <button class="filter-pill" onclick="filterByCat('Clothing', this)">Fashion</button>
+          <button class="filter-pill" onclick="filterByCat('Accessories', this)">Bags</button>
+          <button class="filter-pill" onclick="filterByCat('Home', this)">Home</button>
+          <select id="sortSelect" class="select-pill" onchange="applyFilters()">
+            <option value="featured">Sort: Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="catalog-layout">
+        <div class="products-grid" id="productsGrid"></div>
+
+        <aside class="help-card">
+          <div class="help-bot">
+            <img src="https://images.unsplash.com/photo-1531746790731-6c087fecd65a?auto=format&fit=crop&w=400&q=80" alt="Support">
+          </div>
+          <h3>Need Help?</h3>
+          <p>Our support team is here for you on Aurel BD Messenger!</p>
+          <button class="chat-btn" onclick="orderViaMessenger(true)">💬 Chat with Us</button>
+        </aside>
+      </div>
     </section>
 
-    <!-- ===== JEWELLERY ===== -->
-    <section id="section-jewellery" class="section">
-      <h2 class="font-display text-4xl mb-8">Jewellery</h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="jewellery-grid"></div>
-    </section>
-
-    <!-- ===== ELECTRONICS ===== -->
-    <section id="section-electronics" class="section">
-      <h2 class="font-display text-4xl mb-8">Electronics</h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="electronics-grid"></div>
-    </section>
-
-    <!-- ===== HOME LIVING ===== -->
-    <section id="section-home-living" class="section">
-      <h2 class="font-display text-4xl mb-8">Home Living</h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-6" id="home-grid"></div>
+    <!-- Info Cards -->
+    <section class="section">
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>Delivery</h3>
+          <p>Free delivery over ৳1,000. Otherwise Inside Dhaka ৳60, Outside Dhaka ৳120.</p>
+        </div>
+        <div class="info-card">
+          <h3>Payment</h3>
+          <p>bKash Personal: <strong>01741770042</strong> (Ref: Abdullah Wafi) & Cash on Delivery.</p>
+        </div>
+        <div class="info-card">
+          <h3>Order Alerts</h3>
+          <p>Every checkout sends a Gmail alert to <strong>abdullahwafi113@gmail.com</strong>.</p>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- ===== CART DRAWER ===== -->
-  <div id="cart-drawer" class="fixed top-0 right-0 w-full max-w-md h-full bg-white shadow-2xl z-[60] transform translate-x-full transition-transform duration-300">
-    <div class="p-6 h-full flex flex-col">
-      <div class="flex justify-between items-center mb-6">
-        <h3 class="font-display text-2xl">Your Cart</h3>
-        <button onclick="toggleCart()" class="text-2xl">&times;</button>
-      </div>
-      <div id="cart-items" class="flex-1 overflow-y-auto space-y-4"></div>
-      <div class="border-t pt-4">
-        <div class="flex justify-between text-lg mb-4">
-          <span>Total</span>
-          <span id="cart-total">৳0</span>
-        </div>
-        <button onclick="checkout()" class="w-full py-3 bg-black text-white rounded-full">Checkout (bKash / COD)</button>
+  <footer>
+    <div>
+      <h4>Aurel BD</h4>
+      <p>Bashabo, Dhaka • Shop Smart. Live Better.</p>
+      <p style="margin-top:4px;">Alerts: <strong>abdullahwafi113@gmail.com</strong></p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="#catalog">Featured Products</a>
+      <a href="https://www.facebook.com/aurelbdstore/" target="_blank" rel="noopener">Facebook Page</a>
+    </div>
+    <div>
+      <h4>Payment</h4>
+      <p>bKash: <strong>01741770042</strong> (Ref: Abdullah Wafi)</p>
+    </div>
+  </footer>
+
+  <div id="toast">Updated</div>
+
+  <!-- Product Detail Modal -->
+  <div class="overlay modal-wrap" id="detailModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+      <img id="mImg" src="" alt="" />
+      <div class="modal-body">
+        <span id="mCat" style="font-size:0.74rem;font-weight:800;color:var(--muted);text-transform:uppercase;"></span>
+        <h2 id="mTitle" style="font-size:2rem;line-height:1.08;"></h2>
+        <div id="mPrice" style="font-weight:800;font-size:1.25rem;"></div>
+        <p id="mDesc" style="color:var(--muted);font-size:0.88rem;"></p>
+        <div class="vars" id="mVars"></div>
+        <button class="primary-pill" id="mAddBtn" style="margin-top:8px;">Add to Cart</button>
       </div>
     </div>
   </div>
-  <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-[55] hidden"></div>
 
-  <!-- ===== VIRTUAL TRY-ON MODAL ===== -->
-  <div id="tryon-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-      <div class="p-6 border-b flex justify-between items-center">
-        <h3 class="font-display text-2xl">Virtual Try-On</h3>
-        <button onclick="closeTryOn()" class="text-2xl">&times;</button>
+  <!-- Auth Modal -->
+  <div class="overlay modal-wrap" id="authModal">
+    <div class="modal auth-modal">
+      <button class="modal-close" onclick="closeModal('authModal')">×</button>
+      <h2 style="font-size:1.9rem;">Aurel BD Account</h2>
+      <p style="font-size:0.82rem;color:var(--muted);">Save your profile for faster checkout & reorder.</p>
+      <div class="form-box" style="margin-top:12px;">
+        <input id="authName" placeholder="Full Name *" />
+        <input id="authEmail" type="email" placeholder="Email Address *" />
+        <button class="primary-pill" onclick="saveAccount()">Save Account</button>
       </div>
-      
-      <div class="p-6">
-        <!-- Tabs -->
-        <div class="flex gap-2 mb-6">
-          <button id="tab-live" onclick="switchTryOnTab('live')" class="px-5 py-2 rounded-full bg-black text-white text-sm">Live Camera</button>
-          <button id="tab-upload" onclick="switchTryOnTab('upload')" class="px-5 py-2 rounded-full border text-sm">Upload Photo</button>
+    </div>
+  </div>
+
+  <!-- Wishlist Drawer -->
+  <div class="overlay drawer-wrap" id="wishOverlay">
+    <div class="drawer">
+      <div class="drawer-head"><h3>Wishlist</h3><button onclick="openDrawer('wishOverlay',false)" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button></div>
+      <div id="wishList"></div>
+    </div>
+  </div>
+
+  <!-- Orders Drawer -->
+  <div class="overlay drawer-wrap" id="ordersOverlay">
+    <div class="drawer">
+      <div class="drawer-head"><h3>Order History</h3><button onclick="openDrawer('ordersOverlay',false)" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button></div>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="overlay drawer-wrap" id="cartOverlay">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3>Shopping Cart</h3>
+        <button onclick="openDrawer('cartOverlay',false)" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">×</button>
+      </div>
+      <div id="cartList"></div>
+
+      <div class="form-box" style="border-top:1px solid var(--border);padding-top:10px;">
+        <div class="coupon-row">
+          <input id="couponInput" placeholder="Coupon code (try AUREL10)" />
+          <button type="button" class="coupon-btn" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="couponStatus" style="font-size:0.76rem;color:var(--success);margin-bottom:8px;"></div>
+
+        <input id="cName" placeholder="Full Name *" />
+        <input id="cPhone" placeholder="Phone (01XXXXXXXXX) *" />
+        <textarea id="cAddr" rows="2" placeholder="Full Delivery Address *"></textarea>
+        <select id="cArea" onchange="renderCart()">
+          <option value="60">Inside Dhaka (৳60)</option>
+          <option value="120">Outside Dhaka (৳120)</option>
+        </select>
+
+        <label class="pay-choice">
+          <input type="radio" name="payMethod" value="bkash_direct" checked onchange="togglePayFields()" />
+          <span>bKash Send Money (TrxID + Gmail Alert)</span>
+        </label>
+        <label class="pay-choice">
+          <input type="radio" name="payMethod" value="fb_messenger" onchange="togglePayFields()" />
+          <span>Pay with bKash via FB Messenger</span>
+        </label>
+        <label class="pay-choice">
+          <input type="radio" name="payMethod" value="cod" onchange="togglePayFields()" />
+          <span>Cash on Delivery (COD)</span>
+        </label>
+
+        <div class="bkash-panel" id="bkashDirectFields">
+          <div class="bkash-top">
+            <div>Send Money: <strong>01741770042</strong> (Ref: Abdullah Wafi)</div>
+            <button type="button" class="bkash-copy" onclick="copyText('01741770042','bKash copied!')">Copy</button>
+          </div>
+          <input id="cSenderBkash" placeholder="Sender bKash Number *" />
+          <input id="cTrxId" placeholder="Transaction ID (TrxID) *" />
         </div>
 
-        <!-- Live Camera -->
-        <div id="tryon-live" class="space-y-4">
-          <div class="relative bg-black rounded-xl overflow-hidden aspect-[3/4] max-h-[60vh] mx-auto">
-            <video id="tryon-video" class="absolute inset-0 w-full h-full object-cover" playsinline></video>
-            <canvas id="tryon-canvas" class="absolute inset-0 w-full h-full"></canvas>
-          </div>
-          <p class="text-center text-sm text-black/50">Stand in front of the camera. Garment will overlay automatically using Pose Estimation.</p>
-          <div class="flex justify-center gap-3">
-            <button onclick="captureTryOn()" class="px-6 py-2 bg-[#c9a227] text-white rounded-full">Capture Result</button>
-            <button onclick="stopCamera()" class="px-6 py-2 border rounded-full">Stop Camera</button>
-          </div>
+        <div style="font-size:0.86rem;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span id="sumSub">৳0</span></div>
+          <div style="display:flex;justify-content:space-between;color:var(--success);"><span>Discount</span><span id="sumDisc">-৳0</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>Delivery</span><span id="sumDel">৳0</span></div>
+          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1rem;margin-top:4px;"><span>Total Payable</span><span id="cartTotal">৳0</span></div>
         </div>
 
-        <!-- Upload -->
-        <div id="tryon-upload" class="hidden space-y-4">
-          <div class="border-2 border-dashed border-black/20 rounded-xl p-10 text-center">
-            <input type="file" id="person-upload" accept="image/*" class="hidden" onchange="handleUpload(event)" />
-            <label for="person-upload" class="cursor-pointer">
-              <p class="text-lg mb-2">Upload your photo</p>
-              <p class="text-sm text-black/50">Best result with front-facing full body or upper body photo</p>
-            </label>
-          </div>
-          <canvas id="upload-canvas" class="hidden max-w-full mx-auto rounded-xl"></canvas>
-        </div>
-
-        <!-- Result -->
-        <div id="tryon-result" class="hidden mt-6 text-center">
-          <img id="result-img" class="max-w-full rounded-xl mx-auto mb-4 shadow-lg" />
-          <div class="flex justify-center gap-3">
-            <a id="download-result" download="aurel-tryon.png" class="px-6 py-2 bg-black text-white rounded-full">Download</a>
-            <button onclick="addTryOnToCart()" class="px-6 py-2 border rounded-full">Add to Cart</button>
-          </div>
-        </div>
+        <button class="bkash-pill" id="placeOrderBtn" onclick="placeOrder()">Submit Order (Pending Verification)</button>
+        <button class="secondary-pill" onclick="orderViaMessenger(false)">Pay with bKash via FB Messenger</button>
+        <div id="checkoutMsg" style="font-size:0.78rem;color:var(--success);margin-top:6px;min-height:18px;"></div>
       </div>
     </div>
   </div>
 
   <script>
-    // ===================== DATA =====================
-    const PRODUCTS = {
-      men: {
-        shirt: [
-          { id: 'ms1', name: 'Classic White Shirt', price: 1890, img: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&q=80', desc: 'Premium cotton formal shirt' },
-          { id: 'ms2', name: 'Sky Blue Oxford', price: 2100, img: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=400&q=80', desc: 'Soft oxford weave' },
-          { id: 'ms3', name: 'Black Slim Fit', price: 1990, img: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=400&q=80', desc: 'Modern slim silhouette' },
-        ],
-        panjabi: [
-          { id: 'mp1', name: 'Ivory Embroidered Panjabi', price: 3200, img: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=400&q=80', desc: 'Festive embroidery' },
-          { id: 'mp2', name: 'Navy Cotton Panjabi', price: 2800, img: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?w=400&q=80', desc: 'Everyday elegance' },
-        ],
-        tshirt: [
-          { id: 'mt1', name: 'Premium White Tee', price: 990, img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80', desc: '100% combed cotton' },
-          { id: 'mt2', name: 'Charcoal Oversized', price: 1190, img: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=400&q=80', desc: 'Relaxed fit' },
-        ]
-      },
-      women: {
-        saree: [
-          { id: 'ws1', name: 'Silk Red Saree', price: 6500, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=400&q=80', desc: 'Pure silk with golden border' },
-          { id: 'ws2', name: 'Pastel Muslin', price: 4200, img: 'https://images.unsplash.com/photo-1583391733956-375ff8d0d6d8?w=400&q=80', desc: 'Lightweight muslin' },
-        ],
-        salwar: [
-          { id: 'wsal1', name: 'Embroidered Salwar Suit', price: 3800, img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&q=80', desc: '3-piece set' },
-          { id: 'wsal2', name: 'Cotton Printed', price: 2500, img: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=400&q=80', desc: 'Comfort daily wear' },
-        ],
-        tops: [
-          { id: 'wt1', name: 'Linen Crop Top', price: 1450, img: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=400&q=80', desc: 'Breathable linen' },
-          { id: 'wt2', name: 'Silk Blouse', price: 2200, img: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=400&q=80', desc: 'Elegant evening' },
-        ]
-      }
+    const CONFIG = {
+      bkashNumber: "01741770042",
+      bkashRef: "Abdullah Wafi",
+      ownerEmail: "abdullahwafi113@gmail.com",
+      fbPageName: "Aurel BD",
+      fbUsername: "aurelbdstore",
+      fbPageUrl: "https://www.facebook.com/aurelbdstore/",
+      web3FormsKey: "b10b7c74-cd19-4100-a32e-1fdbfef9c146",
+      launchDeadline: "2027-01-12T23:59:59+06:00"
     };
 
-    const BAGS = [
-      { id: 'b1', name: 'Leather Tote', price: 4500, img: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=500&q=80' },
-      { id: 'b2', name: 'Crossbody Mini', price: 2800, img: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&q=80' },
-      { id: 'b3', name: 'Canvas Backpack', price: 3200, img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80' },
-    ];
-
-    const JEWELLERY = [
-      { id: 'j1', name: 'Gold Hoop Earrings', price: 1800, img: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&q=80' },
-      { id: 'j2', name: 'Pearl Necklace', price: 3500, img: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=80' },
-      { id: 'j3', name: 'Minimal Ring Set', price: 1200, img: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=400&q=80' },
-    ];
-
-    const ELECTRONICS = [
-      { id: 'e1', name: 'Wireless Earbuds', price: 2500, img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400&q=80' },
-      { id: 'e2', name: 'Fast Charger 65W', price: 1200, img: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=400&q=80' },
-      { id: 'e3', name: 'Smart Watch', price: 4500, img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80' },
-    ];
-
-    const HOME = [
-      { id: 'h1', name: 'Ceramic Vase', price: 1800, img: 'https://images.unsplash.com/photo-1578500351865-b0c0c0c0c0c0?w=400&q=80' },
-      { id: 'h2', name: 'Linen Cushion', price: 950, img: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=400&q=80' },
-    ];
-
-    // ===================== STATE =====================
-    let currentGender = 'men';
-    let currentSub = 'shirt';
-    let selectedProduct = null;
-    let selectedSize = 'M';
-    let cart = JSON.parse(localStorage.getItem('aurel_cart') || '[]');
-    let pose = null;
-    let camera = null;
-    let garmentImg = null;
-    let isTryOnLive = false;
-
-    // ===================== INIT =====================
-    function closeWelcome() {
-      document.getElementById('welcome').style.display = 'none';
-    }
-
-    function showSection(name) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      const map = {
-        home: 'section-home',
-        clothing: 'section-clothing',
-        bags: 'section-bags',
-        jewellery: 'section-jewellery',
-        electronics: 'section-electronics',
-        'home-living': 'section-home-living'
-      };
-      // fix home living
-      if (name === 'home' && document.getElementById('section-home-living')) {
-        // keep original home as categories
-      }
-      const id = name === 'home' ? 'section-home' : 
-                 name === 'home-living' ? 'section-home-living' : `section-${name}`;
-      const el = document.getElementById(id);
-      if (el) el.classList.add('active');
-      
-      if (name === 'clothing') renderClothing();
-      if (name === 'bags') renderBags();
-      if (name === 'jewellery') renderSimpleGrid('jewellery-grid', JEWELLERY);
-      if (name === 'electronics') renderSimpleGrid('electronics-grid', ELECTRONICS);
-      if (name === 'home') {
-        // already showing categories
+    /* Welcome Overlay Logic (sessionStorage) */
+    function initWelcome() {
+      const seen = sessionStorage.getItem("aurel_welcome_seen");
+      const overlay = document.getElementById("welcomeOverlay");
+      if (!seen) {
+        overlay.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
       }
     }
-
-    // Fix navigation for Home Living
-    document.querySelector('nav').innerHTML = `
-      <button onclick="showSection('clothing')" class="hover:text-[#c9a227] transition">Clothing</button>
-      <button onclick="showSection('bags')" class="hover:text-[#c9a227] transition">Bags</button>
-      <button onclick="showSection('jewellery')" class="hover:text-[#c9a227] transition">Jewellery</button>
-      <button onclick="showSection('electronics')" class="hover:text-[#c9a227] transition">Electronics</button>
-      <button onclick="showSection('home-living')" class="hover:text-[#c9a227] transition">Home</button>
-    `;
-
-    function setGender(g) {
-      currentGender = g;
-      document.getElementById('btn-men').className = g === 'men' ? 'px-5 py-2 rounded-full text-sm border border-black/20 bg-black text-white' : 'px-5 py-2 rounded-full text-sm border border-black/20';
-      document.getElementById('btn-women').className = g === 'women' ? 'px-5 py-2 rounded-full text-sm border border-black/20 bg-black text-white' : 'px-5 py-2 rounded-full text-sm border border-black/20';
-      
-      const subs = g === 'men' ? ['shirt', 'panjabi', 'tshirt'] : ['saree', 'salwar', 'tops'];
-      currentSub = subs[0];
-      renderSubcats(subs);
-      renderHangers();
+    function enterStore() {
+      sessionStorage.setItem("aurel_welcome_seen", "true");
+      document.getElementById("welcomeOverlay").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+    function replayWelcome() {
+      sessionStorage.removeItem("aurel_welcome_seen");
+      document.getElementById("welcomeOverlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
     }
 
-    function renderSubcats(subs) {
-      const labels = { shirt: 'Shirt', panjabi: 'Panjabi', tshirt: 'T-Shirt', saree: 'Saree', salwar: 'Salwar', tops: 'Tops' };
-      document.getElementById('subcats').innerHTML = subs.map(s => `
-        <button onclick="setSub('${s}')" class="px-4 py-1.5 rounded-full text-sm border ${s === currentSub ? 'bg-[#c9a227] text-white border-[#c9a227]' : 'border-black/20'}">${labels[s]}</button>
-      `).join('');
+    const PRODUCTS = [
+      { id: 1, title: "Premium Hoodie", cat: "Clothing", price: 1999, oldPrice: 2499, rating: "4.8 (1.2k)", vars: ["M", "L", "XL"], img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80", desc: "Heavyweight fleece hoodie with clean silhouette." },
+      { id: 2, title: "Minimalist Canvas Tote", cat: "Accessories", price: 790, oldPrice: 990, rating: "4.7 (420)", vars: ["Sand", "Black"], img: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80", desc: "Everyday structured bag with reinforced handles." },
+      { id: 3, title: "Handwoven Throw Blanket", cat: "Home", price: 1850, oldPrice: 2200, rating: "4.9 (310)", vars: ["Ivory", "Oat"], img: "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?auto=format&fit=crop&w=800&q=80", desc: "Soft woven throw for living rooms and bedrooms." },
+      { id: 4, title: "Pebbled Crossbody Pouch", cat: "Accessories", price: 1150, oldPrice: 1390, rating: "4.6 (285)", vars: ["Black", "Tan"], img: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80", desc: "Compact daily sling for essentials." },
+      { id: 5, title: "Tailored Linen Overshirt", cat: "Clothing", price: 1650, oldPrice: 1990, rating: "4.8 (540)", vars: ["S", "M", "L"], img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80", desc: "Breathable linen overshirt for all-day wear." }
+    ];
+
+    let activeCat = "All";
+    let couponCode = "";
+    let selectedVars = {};
+    PRODUCTS.forEach(p => selectedVars[p.id] = p.vars[0]);
+
+    let cart = JSON.parse(localStorage.getItem("aurel_cart") || "[]");
+    let wish = JSON.parse(localStorage.getItem("aurel_wish") || "[]");
+    let orders = JSON.parse(localStorage.getItem("aurel_orders") || "[]");
+
+    function saveState() {
+      localStorage.setItem("aurel_cart", JSON.stringify(cart));
+      localStorage.setItem("aurel_wish", JSON.stringify(wish));
+      localStorage.setItem("aurel_orders", JSON.stringify(orders));
     }
 
-    function setSub(s) {
-      currentSub = s;
-      renderSubcats(currentGender === 'men' ? ['shirt','panjabi','tshirt'] : ['saree','salwar','tops']);
-      renderHangers();
-      document.getElementById('product-detail').classList.add('hidden');
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove("show"), 2300);
     }
 
-    function renderHangers() {
-      const list = PRODUCTS[currentGender][currentSub] || [];
-      const bgLabels = { shirt: 'SHIRT', panjabi: 'PANJABI', tshirt: 'T-SHIRT', saree: 'SAREE', salwar: 'SALWAR', tops: 'TOPS' };
-      document.getElementById('bg-label').textContent = bgLabels[currentSub] || 'AUREL';
-      
-      document.getElementById('hanger-list').innerHTML = list.map(p => `
-        <div class="hanger-item" onclick="selectProduct('${p.id}')">
-          <div class="hanger-hook"></div>
-          <img src="${p.img}" class="garment-img" alt="${p.name}" loading="lazy" />
-          <p class="mt-3 text-sm font-medium">${p.name}</p>
-          <p class="text-[#c9a227] text-sm">৳${p.price}</p>
-        </div>
-      `).join('');
+    function copyText(text, msg) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(msg || "Copied!");
     }
 
-    function selectProduct(id) {
-      const list = PRODUCTS[currentGender][currentSub];
-      selectedProduct = list.find(p => p.id === id);
-      if (!selectedProduct) return;
-      
-      document.getElementById('detail-img').src = selectedProduct.img;
-      document.getElementById('detail-name').textContent = selectedProduct.name;
-      document.getElementById('detail-price').textContent = '৳' + selectedProduct.price;
-      document.getElementById('detail-desc').textContent = selectedProduct.desc;
-      document.getElementById('product-detail').classList.remove('hidden');
-      
-      // preload garment for try-on
-      garmentImg = new Image();
-      garmentImg.crossOrigin = 'anonymous';
-      garmentImg.src = selectedProduct.img;
+    function discountPct(p) {
+      return Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
     }
 
-    function renderClothing() {
-      setGender(currentGender);
+    function renderCard(p) {
+      const saved = wish.includes(p.id);
+      const vNow = selectedVars[p.id] || p.vars[0];
+      return `
+        <article class="p-card">
+          <div class="p-img" onclick="openDetail(${p.id})">
+            <img src="${p.img}" alt="${p.title}" loading="lazy">
+            <span class="disc-badge">-${discountPct(p)}%</span>
+            <button class="wish-icon" onclick="event.stopPropagation();toggleWish(${p.id})">${saved ? "♥" : "♡"}</button>
+          </div>
+          <div class="p-title" onclick="openDetail(${p.id})">${p.title}</div>
+          <div class="rating">★★★★★ <span>${p.rating}</span></div>
+          <div class="price-line">
+            <span class="price-now">৳${p.price.toLocaleString()}</span>
+            <span class="price-was">৳${p.oldPrice.toLocaleString()}</span>
+          </div>
+          <div class="vars">
+            ${p.vars.map(v => `<button class="v-chip ${v === vNow ? "active" : ""}" onclick="pickVar(${p.id},'${v}',this)">${v}</button>`).join("")}
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+        </article>
+      `;
     }
 
-    function renderBags() {
-      document.getElementById('bags-grid').innerHTML = BAGS.map(b => `
-        <div class="bg-white rounded-2xl p-6 shadow-sm">
-          <img src="${b.img}" class="bag-360 w-full h-64 object-contain mb-4" data-id="${b.id}" />
-          <h3 class="font-medium">${b.name}</h3>
-          <p class="text-[#c9a227]">৳${b.price}</p>
-          <button onclick='addSimpleToCart(${JSON.stringify(b)})' class="mt-3 text-sm underline">Add to Cart</button>
-        </div>
-      `).join('');
-      
-      // simple 360 drag
-      document.querySelectorAll('.bag-360').forEach(img => {
-        let startX, current = 0;
-        img.addEventListener('mousedown', e => { startX = e.clientX; img.style.cursor = 'grabbing'; });
-        window.addEventListener('mouseup', () => img.style.cursor = 'grab');
-        img.addEventListener('mousemove', e => {
-          if (e.buttons !== 1) return;
-          const dx = e.clientX - startX;
-          current += dx * 0.3;
-          img.style.transform = `rotateY(${current}deg)`;
-          startX = e.clientX;
+    function pickVar(id, v, el) {
+      selectedVars[id] = v;
+      el.parentElement.querySelectorAll(".v-chip").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const sort = document.getElementById("sortSelect").value;
+      let list = PRODUCTS.filter(p =>
+        (activeCat === "All" || p.cat === activeCat) &&
+        (!q || p.title.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
+      );
+      if (sort === "low") list = [...list].sort((a, b) => a.price - b.price);
+      if (sort === "high") list = [...list].sort((a, b) => b.price - a.price);
+      document.getElementById("productsGrid").innerHTML = list.map(renderCard).join("") || `<p>No products found.</p>`;
+    }
+
+    function filterByCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll(".filter-pill").forEach(b => b.classList.toggle("active", b.textContent.trim() === (cat === "All" ? "All" : cat === "Clothing" ? "Fashion" : cat === "Accessories" ? "Bags" : cat)));
+      if (btn) {
+        document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      applyFilters();
+      if (!btn) document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function toggleWish(id) {
+      wish = wish.includes(id) ? wish.filter(x => x !== id) : [...wish, id];
+      saveState();
+      applyFilters();
+      renderWish();
+      showToast(wish.includes(id) ? "Saved to wishlist" : "Removed from wishlist");
+    }
+
+    function renderWish() {
+      document.getElementById("wishCount").textContent = wish.length;
+      const items = PRODUCTS.filter(p => wish.includes(p.id));
+      document.getElementById("wishList").innerHTML = items.length
+        ? items.map(p => `<div class="cart-item"><img src="${p.img}"><div style="flex:1;"><strong>${p.title}</strong><div>৳${p.price}</div></div><button class="pill-btn" onclick="addToCart(${p.id});openDrawer('wishOverlay',false);openDrawer('cartOverlay',true);">Add</button></div>`).join("")
+        : `<p style="color:var(--muted);margin-top:12px;">No saved items yet.</p>`;
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const variant = selectedVars[id] || p.vars[0];
+      const existing = cart.find(c => c.id === id && c.variant === variant);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: p.id, title: p.title, price: p.price, img: p.img, variant, qty: 1 });
+      saveState();
+      renderCart();
+      showToast(`${p.title} added to cart`);
+    }
+
+    function changeQty(i, d) {
+      cart[i].qty += d;
+      if (cart[i].qty <= 0) cart.splice(i, 1);
+      saveState();
+      renderCart();
+    }
+
+    function applyPresetCoupon() {
+      document.getElementById("couponInput").value = "AUREL10";
+      applyCoupon();
+      openDrawer("cartOverlay", true);
+    }
+
+    function applyCoupon() {
+      const code = (document.getElementById("couponInput").value || "").trim().toUpperCase();
+      const st = document.getElementById("couponStatus");
+      if (code === "AUREL10") {
+        couponCode = "AUREL10";
+        st.textContent = "AUREL10 applied: 10% off subtotal.";
+        showToast("Coupon AUREL10 applied!");
+      } else {
+        couponCode = "";
+        st.textContent = code ? "Invalid coupon code." : "";
+      }
+      renderCart();
+    }
+
+    function getSummary() {
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discount = couponCode === "AUREL10" ? Math.round(subtotal * 0.1) : 0;
+      const afterDisc = subtotal - discount;
+      const zoneFee = Number(document.getElementById("cArea")?.value || 60);
+      const delivery = !cart.length ? 0 : (afterDisc >= 1000 ? 0 : zoneFee);
+      return { subtotal, discount, delivery, total: afterDisc + delivery };
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      const el = document.getElementById("cartList");
+      el.innerHTML = cart.length
+        ? cart.map((item, idx) => `
+          <div class="cart-item">
+            <img src="${item.img}">
+            <div style="flex:1;"><strong>${item.title}</strong><div style="font-size:0.76rem;color:var(--muted);">${item.variant} • ৳${item.price}</div></div>
+            <button class="pill-btn" onclick="changeQty(${idx},-1)">-</button>
+            <strong>${item.qty}</strong>
+            <button class="pill-btn" onclick="changeQty(${idx},1)">+</button>
+          </div>
+        `).join("")
+        : `<p style="color:var(--muted);margin:12px 0;">Your cart is empty.</p>`;
+      const { subtotal, discount, delivery, total } = getSummary();
+      document.getElementById("sumSub").textContent = "৳" + subtotal.toLocaleString();
+      document.getElementById("sumDisc").textContent = "-৳" + discount.toLocaleString();
+      document.getElementById("sumDel").textContent = "৳" + delivery.toLocaleString();
+      document.getElementById("cartTotal").textContent = "৳" + total.toLocaleString();
+    }
+
+    function togglePayFields() {
+      const m = document.querySelector('input[name="payMethod"]:checked')?.value;
+      document.getElementById("bkashDirectFields").style.display = m === "bkash_direct" ? "block" : "none";
+    }
+
+    function buildItemsText() {
+      return cart.map(i => `${i.title} [${i.variant}] × ${i.qty} (৳${i.price * i.qty})`).join(", ");
+    }
+
+    function orderViaMessenger(fromHelp) {
+      const { total } = getSummary();
+      const itemsText = cart.length ? buildItemsText() : "General inquiry";
+      const msg =
+        `Assalamu Alaikum (${CONFIG.fbPageName}), ` +
+        (fromHelp ? "I need help regarding an order.\n" : `I want to order via bKash:\nItems: ${itemsText}\nTotal: ৳${total}\n`) +
+        `bKash Personal: ${CONFIG.bkashNumber} (Ref: ${CONFIG.bkashRef})\nLink: ${window.location.href}`;
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      window.open(`https://m.me/${CONFIG.fbUsername}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+
+    async function placeOrder() {
+      const method = document.querySelector('input[name="payMethod"]:checked')?.value || "bkash_direct";
+      if (method === "fb_messenger") return orderViaMessenger(false);
+      if (!cart.length) return showToast("Your cart is empty.");
+
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const addr = document.getElementById("cAddr").value.trim();
+      const senderBkash = document.getElementById("cSenderBkash").value.trim();
+      const trxId = document.getElementById("cTrxId").value.trim();
+      const msgEl = document.getElementById("checkoutMsg");
+
+      if (!name || !phone || !addr) return (msgEl.textContent = "Fill Name, Phone, and Address.");
+      if (method === "bkash_direct" && (!senderBkash || !trxId)) return (msgEl.textContent = "Enter Sender bKash & TrxID.");
+
+      const { subtotal, discount, delivery, total } = getSummary();
+      const orderId = "AB-" + Math.floor(100000 + Math.random() * 900000);
+      const body =
+        `Order ${orderId} (${CONFIG.fbPageName}) — Pending bKash Verification\n` +
+        `Customer: ${name} (${phone})\nAddress: ${addr}\n` +
+        `Method: ${method} | Sender: ${senderBkash || "N/A"} | TrxID: ${trxId || "N/A"}\n` +
+        `Coupon: ${couponCode || "None"} (-৳${discount})\n` +
+        `Items: ${buildItemsText()}\nSubtotal: ৳${subtotal} | Delivery: ৳${delivery} | Total: ৳${total}`;
+
+      let mailOk = false;
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            access_key: CONFIG.web3FormsKey,
+            subject: `Order ${orderId}: ${name} (৳${total})`,
+            from_name: "Aurel BD Checkout",
+            email: CONFIG.ownerEmail,
+            message: body
+          })
         });
-      });
+        mailOk = Boolean((await res.json()).success);
+      } catch {}
+
+      orders.unshift({ id: orderId, date: new Date().toLocaleString(), name, phone, total, trxId, status: "Pending bKash verification" });
+      cart = [];
+      couponCode = "";
+      document.getElementById("couponInput").value = "";
+      saveState();
+      renderCart();
+      renderOrders();
+      msgEl.textContent = mailOk
+        ? `Order ${orderId} received — pending bKash verification. Gmail alert sent.`
+        : `Order ${orderId} saved locally (pending bKash verification).`;
     }
 
-    function renderSimpleGrid(id, items) {
-      document.getElementById(id).innerHTML = items.map(i => `
-        <div class="bg-white rounded-xl overflow-hidden shadow-sm">
-          <img src="${i.img}" class="w-full h-48 object-cover" />
-          <div class="p-4">
-            <h3 class="font-medium text-sm">${i.name}</h3>
-            <p class="text-[#c9a227] text-sm">৳${i.price}</p>
-            <button onclick='addSimpleToCart(${JSON.stringify(i)})' class="mt-2 text-xs underline">Add to Cart</button>
-          </div>
-        </div>
-      `).join('');
+    function renderOrders() {
+      const el = document.getElementById("ordersList");
+      el.innerHTML = orders.length
+        ? orders.map(o => `<div class="order-card"><strong>${o.id}</strong> • ৳${o.total.toLocaleString()}<div style="font-size:0.76rem;color:var(--muted);">${o.status}</div></div>`).join("")
+        : `<p style="color:var(--muted);margin-top:12px;">No orders yet.</p>`;
     }
 
-    // ===================== CART =====================
-    function updateCartUI() {
-      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
-      localStorage.setItem('aurel_cart', JSON.stringify(cart));
-      
-      const container = document.getElementById('cart-items');
-      if (!cart.length) {
-        container.innerHTML = '<p class="text-black/40 text-center py-10">Cart is empty</p>';
-        document.getElementById('cart-total').textContent = '৳0';
-        return;
-      }
-      container.innerHTML = cart.map((item, idx) => `
-        <div class="flex gap-3 items-center">
-          <img src="${item.img}" class="w-16 h-16 object-cover rounded-lg" />
-          <div class="flex-1">
-            <p class="text-sm font-medium">${item.name}</p>
-            <p class="text-xs text-black/50">${item.size || ''} × ${item.qty}</p>
-          </div>
-          <p class="text-sm">৳${item.price * item.qty}</p>
-          <button onclick="removeFromCart(${idx})" class="text-red-500 text-lg">&times;</button>
-        </div>
-      `).join('');
-      document.getElementById('cart-total').textContent = '৳' + cart.reduce((s, i) => s + i.price * i.qty, 0);
+    function openDetail(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("mImg").src = p.img;
+      document.getElementById("mCat").textContent = p.cat;
+      document.getElementById("mTitle").textContent = p.title;
+      document.getElementById("mPrice").textContent = "৳" + p.price.toLocaleString();
+      document.getElementById("mDesc").textContent = p.desc;
+      document.getElementById("mVars").innerHTML = p.vars.map(v => `<button class="v-chip ${v === selectedVars[id] ? "active" : ""}" onclick="pickVar(${id},'${v}',this)">${v}</button>`).join("");
+      document.getElementById("mAddBtn").onclick = () => { addToCart(id); closeModal("detailModal"); openDrawer("cartOverlay", true); };
+      document.getElementById("detailModal").classList.add("open");
     }
 
-    function addToCart() {
-      if (!selectedProduct) return;
-      const existing = cart.find(i => i.id === selectedProduct.id && i.size === selectedSize);
-      if (existing) existing.qty++;
-      else cart.push({ ...selectedProduct, size: selectedSize, qty: 1 });
-      updateCartUI();
-      alert('Added to cart!');
+    function saveAccount() {
+      const name = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      if (!name || !email) return showToast("Enter name and email.");
+      localStorage.setItem("aurel_user", JSON.stringify({ name, email }));
+      document.getElementById("accountBtn").textContent = "👤 " + name.split(" ")[0];
+      document.getElementById("cName").value = name;
+      closeModal("authModal");
+      showToast("Account saved!");
     }
 
-    function addSimpleToCart(item) {
-      const existing = cart.find(i => i.id === item.id);
-      if (existing) existing.qty++;
-      else cart.push({ ...item, qty: 1 });
-      updateCartUI();
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function openDrawer(id, open) { document.getElementById(id).classList.toggle("open", open); }
+    function openAuthModal() { document.getElementById("authModal").classList.add("open"); }
+
+    const targetMs = new Date(CONFIG.launchDeadline).getTime();
+    setInterval(() => {
+      const diff = Math.max(0, targetMs - Date.now());
+      document.getElementById("tDays").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      document.getElementById("tHrs").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+      document.getElementById("tMin").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      document.getElementById("tSec").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+    }, 1000);
+
+    const savedUser = JSON.parse(localStorage.getItem("aurel_user") || "null");
+    if (savedUser) {
+      document.getElementById("accountBtn").textContent = "👤 " + savedUser.name.split(" ")[0];
+      document.getElementById("cName").value = savedUser.name;
     }
 
-    function removeFromCart(idx) {
-      cart.splice(idx, 1);
-      updateCartUI();
-    }
-
-    function toggleCart() {
-      const drawer = document.getElementById('cart-drawer');
-      const overlay = document.getElementById('cart-overlay');
-      drawer.classList.toggle('translate-x-full');
-      overlay.classList.toggle('hidden');
-    }
-
-    function checkout() {
-      if (!cart.length) return alert('Cart is empty');
-      alert('Checkout flow: bKash / Cash on Delivery\n(Integrate your payment here)');
-    }
-
-    // Size buttons
-    document.querySelectorAll('.size-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('border-black', 'bg-black', 'text-white'));
-        btn.classList.add('border-black', 'bg-black', 'text-white');
-        selectedSize = btn.dataset.size;
-      });
-    });
-
-    // ===================== VIRTUAL TRY-ON (MediaPipe Pose) =====================
-    function openTryOn() {
-      if (!selectedProduct) return alert('Please select a garment first');
-      document.getElementById('tryon-modal').classList.remove('hidden');
-      document.getElementById('tryon-modal').classList.add('flex');
-      document.getElementById('tryon-result').classList.add('hidden');
-      switchTryOnTab('live');
-    }
-
-    function closeTryOn() {
-      stopCamera();
-      document.getElementById('tryon-modal').classList.add('hidden');
-      document.getElementById('tryon-modal').classList.remove('flex');
-    }
-
-    function switchTryOnTab(tab) {
-      document.getElementById('tryon-live').classList.toggle('hidden', tab !== 'live');
-      document.getElementById('tryon-upload').classList.toggle('hidden', tab !== 'upload');
-      document.getElementById('tab-live').className = tab === 'live' ? 'px-5 py-2 rounded-full bg-black text-white text-sm' : 'px-5 py-2 rounded-full border text-sm';
-      document.getElementById('tab-upload').className = tab === 'upload' ? 'px-5 py-2 rounded-full bg-black text-white text-sm' : 'px-5 py-2 rounded-full border text-sm';
-      
-      if (tab === 'live') startCamera();
-      else stopCamera();
-    }
-
-    async function startCamera() {
-      const video = document.getElementById('tryon-video');
-      const canvas = document.getElementById('tryon-canvas');
-      const ctx = canvas.getContext('2d');
-
-      // Init Pose
-      pose = new Pose({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
-      });
-      pose.setOptions({
-        modelComplexity: 1,
-        smoothLandmarks: true,
-        enableSegmentation: false,
-        minDetectionConfidence: 0.5,
-        minTrackingConfidence: 0.5
-      });
-
-      pose.onResults((results) => {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        ctx.save();
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
-
-        if (results.poseLandmarks && garmentImg && garmentImg.complete) {
-          const lm = results.poseLandmarks;
-          const leftShoulder = lm[11];
-          const rightShoulder = lm[12];
-          const leftHip = lm[23];
-          const rightHip = lm[24];
-
-          if (leftShoulder && rightShoulder) {
-            const shoulderDist = Math.hypot(
-              (rightShoulder.x - leftShoulder.x) * canvas.width,
-              (rightShoulder.y - leftShoulder.y) * canvas.height
-            );
-            
-            const centerX = ((leftShoulder.x + rightShoulder.x) / 2) * canvas.width;
-            const centerY = ((leftShoulder.y + rightShoulder.y) / 2) * canvas.height;
-            
-            // Scale garment based on shoulder width
-            const garmentWidth = shoulderDist * 1.8;
-            const aspect = garmentImg.naturalHeight / garmentImg.naturalWidth;
-            const garmentHeight = garmentWidth * aspect;
-            
-            // Position slightly below shoulders
-            const offsetY = shoulderDist * 0.3;
-            
-            ctx.globalAlpha = 0.92;
-            ctx.drawImage(
-              garmentImg,
-              centerX - garmentWidth / 2,
-              centerY + offsetY - garmentHeight * 0.15,
-              garmentWidth,
-              garmentHeight
-            );
-            ctx.globalAlpha = 1;
-          }
-        }
-        ctx.restore();
-      });
-
-      camera = new Camera(video, {
-        onFrame: async () => {
-          if (pose) await pose.send({ image: video });
-        },
-        width: 640,
-        height: 480
-      });
-      await camera.start();
-      isTryOnLive = true;
-    }
-
-    function stopCamera() {
-      if (camera) {
-        camera.stop();
-        camera = null;
-      }
-      isTryOnLive = false;
-      const video = document.getElementById('tryon-video');
-      if (video.srcObject) {
-        video.srcObject.getTracks().forEach(t => t.stop());
-        video.srcObject = null;
-      }
-    }
-
-    function captureTryOn() {
-      const canvas = document.getElementById('tryon-canvas');
-      const dataUrl = canvas.toDataURL('image/png');
-      document.getElementById('result-img').src = dataUrl;
-      document.getElementById('download-result').href = dataUrl;
-      document.getElementById('tryon-result').classList.remove('hidden');
-    }
-
-    function handleUpload(e) {
-      const file = e.target.files[0];
-      if (!file || !garmentImg) return;
-      
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const personImg = new Image();
-        personImg.onload = () => {
-          const canvas = document.getElementById('upload-canvas');
-          canvas.classList.remove('hidden');
-          const ctx = canvas.getContext('2d');
-          canvas.width = personImg.width;
-          canvas.height = personImg.height;
-          ctx.drawImage(personImg, 0, 0);
-          
-          // Simple center overlay (for upload we use approximate placement)
-          const gW = personImg.width * 0.55;
-          const gH = gW * (garmentImg.naturalHeight / garmentImg.naturalWidth);
-          ctx.globalAlpha = 0.9;
-          ctx.drawImage(garmentImg, (personImg.width - gW) / 2, personImg.height * 0.18, gW, gH);
-          ctx.globalAlpha = 1;
-          
-          const dataUrl = canvas.toDataURL('image/png');
-          document.getElementById('result-img').src = dataUrl;
-          document.getElementById('download-result').href = dataUrl;
-          document.getElementById('tryon-result').classList.remove('hidden');
-        };
-        personImg.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function addTryOnToCart() {
-      if (selectedProduct) {
-        addToCart();
-        closeTryOn();
-      }
-    }
-
-    // ===================== START =====================
-    updateCartUI();
-    // Auto close welcome after 4s or click
-    setTimeout(() => {
-      if (document.getElementById('welcome').style.display !== 'none') {
-        // keep it until user clicks
-      }
-    }, 100);
+    initWelcome();
+    applyFilters();
+    renderWish();
+    renderCart();
+    renderOrders();
+    togglePayFields();
   </script>
 </body>
 </html>
