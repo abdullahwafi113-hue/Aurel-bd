@@ -19,8 +19,6 @@
       --gold: #C4962A;
       --gold-dark: #A57B1A;
       --border: #E5DEC9;
-      --success: #0F766E;
-      --danger: #DC2626;
       --bkash: #E2136E;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -30,7 +28,6 @@
     a { text-decoration: none; color: inherit; }
     button { font-family: inherit; }
 
-    /* Welcome Overlay */
     .welcome-overlay {
       position: fixed; inset: 0; z-index: 999;
       background: #FFFFFF;
@@ -39,11 +36,7 @@
     }
     .welcome-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .welcome-left { padding: 48px 8%; display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; }
-    .welcome-logo-ring {
-      width: 156px; height: 156px; border-radius: 50%; border: 2px solid var(--gold);
-      display: grid; place-items: center; background: #FFF;
-      box-shadow: 0 12px 32px rgba(196, 150, 42, 0.14); margin-bottom: 20px;
-    }
+    .welcome-logo-ring { width: 156px; height: 156px; border-radius: 50%; border: 2px solid var(--gold); display: grid; place-items: center; background: #FFF; box-shadow: 0 12px 32px rgba(196, 150, 42, 0.14); margin-bottom: 20px; }
     .logo-fallback { font-family: 'Cormorant Garamond', serif; display: flex; flex-direction: column; align-items: center; color: var(--gold-dark); line-height: 1; }
     .logo-fallback strong { font-size: 3.2rem; }
     .logo-fallback span { font-size: 0.9rem; letter-spacing: 3px; font-weight: 700; }
@@ -55,12 +48,10 @@
     .welcome-right img { width: 100%; height: 100%; object-fit: cover; }
     @media (max-width: 860px) { .welcome-overlay { grid-template-columns: 1fr; } .welcome-right { display: none; } }
 
-    /* Top Trust Bar */
     .trust-bar { background: #141414; color: #F9FAFB; padding: 8px 5%; font-size: 0.78rem; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .trust-items { display: flex; gap: 18px; flex-wrap: wrap; }
     .trust-items span { color: #E5C158; margin-right: 4px; }
 
-    /* Header */
     header { position: relative; z-index: 140; background: rgba(255,255,255,0.98); border-bottom: 1px solid var(--border); padding: 12px 5%; }
     .header-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -79,7 +70,6 @@
 
     .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 5% 80px; }
 
-    /* Hero */
     .hero-banner {
       border-radius: 22px; padding: 36px 5%; color: #fff; border: 1px solid var(--border);
       display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center;
@@ -93,16 +83,34 @@
     .discount-ring { background: rgba(20,20,20,0.86); border: 2px solid #E5C158; border-radius: 18px; padding: 14px 20px; text-align: center; }
     .countdown-box { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 10px 14px; font-size: 0.85rem; margin-top: 10px; }
 
-    /* Clothing Rack */
     .hero-serif { font-size: clamp(34px, 7vw, 72px); letter-spacing: 0.18em; text-align: center; color: rgba(196,150,42,0.28); margin-top: 26px; margin-bottom: -18px; user-select: none; }
     .rack-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 22px; }
-    .rail { height: 4px; background: linear-gradient(90deg, #b68d3e, #ebd59d, #a57e33); border-radius: 999px; margin: 12px 0 20px; }
-    .hanger-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px; scroll-behavior: smooth; }
-    .hanger-card { min-width: 210px; border: 1px solid var(--border); border-radius: 16px; padding: 12px; background: var(--bg); cursor: pointer; flex-shrink: 0; text-align: center; transition: 0.2s ease; }
-    .hanger-card.selected { border-color: var(--gold-dark); transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,0.08); }
-    .hook { width: 24px; height: 22px; margin: 0 auto 8px; border: 2px solid var(--gold-dark); border-bottom: none; border-radius: 14px 14px 0 0; }
-    .media-box { width: 100%; height: 150px; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
-    .media-box img { width: 100%; height: 100%; object-fit: cover; }
+    .rail { height: 5px; background: linear-gradient(90deg, #9c7a38, #f2dc9b, #9c7a38); border-radius: 999px; margin: 12px 0 22px; box-shadow: 0 2px 8px rgba(156,122,56,0.25); }
+    .hanger-row { display: flex; gap: 18px; overflow-x: auto; padding: 6px 4px 14px; scroll-behavior: smooth; }
+    .hanger-card {
+      min-width: 225px; border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F5EFE3 100%);
+      cursor: pointer; flex-shrink: 0; text-align: center;
+      transition: transform 0.28s ease, border-color 0.2s ease, box-shadow 0.28s ease;
+    }
+    .hanger-card:hover { transform: translateY(-3px) rotate(0.6deg); }
+    .hanger-card.selected { border-color: var(--gold-dark); transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 14px 28px rgba(23,23,23,0.12); }
+
+    /* Realistic Gold Hanger Bar */
+    .hanger-top { position: relative; width: 96px; height: 26px; margin: 0 auto 6px; }
+    .hanger-top::before {
+      content: ""; position: absolute; left: 50%; top: 0; width: 12px; height: 12px;
+      transform: translateX(-50%); border: 2px solid var(--gold-dark); border-bottom: none; border-radius: 50% 50% 0 0;
+    }
+    .hanger-top::after {
+      content: ""; position: absolute; left: 4px; right: 4px; bottom: 2px; height: 3px;
+      background: linear-gradient(90deg, #b68d3e, #ebd59d, #a57e33); border-radius: 999px;
+      clip-path: polygon(0 100%, 46% 0, 54% 0, 100% 100%);
+    }
+
+    .media-box { width: 100%; height: 185px; border-radius: 12px; overflow: hidden; position: relative; background: #EFEAE0; margin-bottom: 10px; }
+    .media-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .drape-badge { position: absolute; top: 8px; left: 8px; background: rgba(23,23,23,0.78); color: #F3D478; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.06em; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
@@ -115,15 +123,14 @@
     .size-btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-weight: 700; font-size: 0.8rem; }
     .size-btn.active { background: var(--gold); color: #fff; border-color: var(--gold); }
 
-    .spin-stage { height: 280px; border-radius: 16px; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at top, #fff, #efe6d4); margin: 12px 0; overflow: hidden; }
-    .spin-stage img { max-height: 210px; max-width: 90%; object-fit: contain; transition: transform 0.15s ease; }
+    .spin-stage { height: 290px; border-radius: 16px; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at top, #fff, #efe6d4); margin: 12px 0; overflow: hidden; }
+    .spin-stage img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.18s ease; }
 
     video, .tryon-photo { width: 100%; max-height: 270px; object-fit: cover; border-radius: 14px; background: #141414; }
     .overlay-badge { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #f6efe2; border: 1px solid rgba(197,160,89,0.5); font-size: 0.84rem; }
     .muted { color: var(--muted); font-size: 0.84rem; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 
-    /* Cart Drawer */
     .drawer { position: fixed; right: 0; top: 0; height: 100vh; width: min(410px, 100vw); background: var(--surface); border-left: 1px solid var(--border); padding: 22px; z-index: 200; overflow-y: auto; display: none; }
     .drawer.open { display: block; }
     .bkash-box { background: #fff0f6; border: 1px solid rgba(226,19,110,0.35); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 0.84rem; }
@@ -132,13 +139,11 @@
 <body>
   <div class="welcome-overlay" id="welcomeOverlay">
     <div class="welcome-left">
-      <div class="welcome-logo-ring">
-        <div class="logo-fallback"><strong>AB</strong><span>AUREL BD</span></div>
-      </div>
+      <div class="welcome-logo-ring"><div class="logo-fallback"><strong>AB</strong><span>AUREL BD</span></div></div>
       <div class="welcome-kicker">Dhaka Editorial Lifestyle</div>
       <h1>Shop Smart. Live Better.</h1>
       <p>Curated menswear, saree studio, 360° bags, jewellery, electronics &amp; home living.</p>
-      <button class="welcome-cta" id="enterStoreBtn">Enter Aurel BD</button>
+      <button class="welcome-cta" id="enterStoreBtn" type="button">Enter Aurel BD</button>
       <div class="welcome-trust">Code AUREL10 · Free shipping ৳1,000+ · COD &amp; bKash</div>
     </div>
     <div class="welcome-right">
@@ -186,10 +191,7 @@
         <p style="color:#E5E7EB; max-width:520px;">Use <strong>AUREL10</strong> for 10% off. Free shipping on orders ৳1,000+.</p>
       </div>
       <div>
-        <div class="discount-ring">
-          <small>PROMO</small>
-          <strong>10% OFF</strong>
-        </div>
+        <div class="discount-ring"><small>PROMO</small><strong>10% OFF</strong></div>
         <div class="countdown-box" id="countdownText">Launch in 12d : 00h : 00m</div>
       </div>
     </section>
@@ -199,7 +201,7 @@
       <div class="rack-wrap">
         <div class="row" style="justify-content:space-between; margin-top:0;">
           <div id="subCatPills" class="row" style="margin-top:0;"></div>
-          <div class="muted">Scroll or click to inspect</div>
+          <div class="muted">Scroll or click a hanger to inspect</div>
         </div>
         <div class="rail"></div>
         <div class="hanger-row" id="hangerRow"></div>
@@ -228,19 +230,10 @@
       <div class="grid-2">
         <div class="panel">
           <h2>Bags — 360° Product Spin</h2>
-          <p class="muted">Put 8 or 12 real angle URLs in <code>frames</code> for true 360° spin.</p>
-          <div class="spin-stage" id="bagStage">
-            <img id="bagSpinImg" alt="360 bag frame" referrerpolicy="no-referrer" style="display:none;" />
-            <div id="bagFallback" style="text-align:center; padding:16px;">
-              <div id="bagAngleLabel" style="font-size:12px; letter-spacing:0.12em; color:var(--gold-dark);">0° · 360°</div>
-              <div id="bagName" style="font-size:22px; margin-top:6px;"></div>
-              <div id="bagPrice" style="margin-top:4px;"></div>
-            </div>
-          </div>
+          <p class="muted">Drag the slider to spin across angles (swap in your 8–12 real bag frames in <code>frames</code>).</p>
+          <div class="spin-stage"><img id="bagSpinImg" alt="360 bag frame" referrerpolicy="no-referrer" /></div>
           <input type="range" id="bagSlider" min="0" max="360" step="30" value="0" style="width:100%;" />
-          <div class="row">
-            <button class="btn primary" id="addBagBtn" type="button">Add Bag to Cart</button>
-          </div>
+          <div class="row"><button class="btn primary" id="addBagBtn" type="button">Add Bag to Cart</button></div>
         </div>
         <div class="panel">
           <h3>Bag Collection</h3>
@@ -285,63 +278,56 @@
     "use strict";
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (ch) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[ch]));
+      return String(str).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     }
-
     function isSafeUrl(url) {
       if (typeof url !== "string" || !url.trim()) return false;
       try {
-        const parsed = new URL(url, window.location.origin);
-        return parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "blob:";
-      } catch {
-        return false;
-      }
+        const p = new URL(url, window.location.origin);
+        return p.protocol === "https:" || p.protocol === "http:" || p.protocol === "blob:";
+      } catch { return false; }
     }
 
-    // Replace swatch colors with real product image URLs when ready.
-    // For true 360 spin on bags, pass 8 or 12 angle URLs inside `frames`.
     const CLOTHING = {
       "Men's Shirts": [
-        { id: "ms1", name: "Selvedge Linen Shirt", price: 1890, color: "#5e6b5c", image: "", mode: "Hanger", desc: "Breathable weave, relaxed shoulder." },
-        { id: "ms2", name: "Midnight Oxford Shirt", price: 1750, color: "#2d3b52", image: "", mode: "Hanger", desc: "Crisp collar, everyday tailored cut." }
+        { id: "ms1", name: "Selvedge Linen Shirt", price: 1890, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80", mode: "Hanger", desc: "Breathable weave, relaxed shoulder." },
+        { id: "ms2", name: "Midnight Oxford Shirt", price: 1750, image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80", mode: "Hanger", desc: "Crisp collar, everyday tailored cut." }
       ],
       "Men's T-Shirts": [
-        { id: "mt1", name: "Heavyweight Crew Tee", price: 1150, color: "#3b3834", image: "", mode: "Hanger", desc: "260 GSM combed cotton." }
+        { id: "mt1", name: "Heavyweight Crew Tee", price: 1150, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80", mode: "Hanger", desc: "260 GSM combed cotton." }
       ],
       "Men's Panjabi": [
-        { id: "mp1", name: "Crimson Thread Panjabi", price: 2950, color: "#6e2630", image: "", mode: "Hanger", desc: "Subtle placket embroidery." }
+        { id: "mp1", name: "Crimson Thread Panjabi", price: 2950, image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=800&q=80", mode: "Hanger", desc: "Subtle placket embroidery." }
       ],
       "Women's Saree": [
-        { id: "ws1", name: "Katan Silk Heritage Saree", price: 6850, color: "#8c2d3b", image: "", mode: "Drape + Swatch", desc: "Folded drape & border swatch (no hanger)." },
-        { id: "ws2", name: "Emerald Zari Saree", price: 5400, color: "#245746", image: "", mode: "Drape + Swatch", desc: "Soft pallu fold & fabric swatch preview." }
+        { id: "ws1", name: "Katan Silk Heritage Saree", price: 6850, image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80", mode: "Drape + Swatch", desc: "Folded drape & border swatch (no hanger)." },
+        { id: "ws2", name: "Emerald Zari Saree", price: 5400, image: "https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=800&q=80", mode: "Drape + Swatch", desc: "Soft pallu fold & fabric swatch preview." }
       ],
       "Women's Salwar": [
-        { id: "wl1", name: "Ivory Chikankari Set", price: 3450, color: "#b7a994", image: "", mode: "Hanger", desc: "3-piece breathable festive set." }
+        { id: "wl1", name: "Ivory Chikankari Set", price: 3450, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80", mode: "Hanger", desc: "3-piece breathable festive set." }
       ],
       "Women's Tops": [
-        { id: "wt1", name: "Pleated Silk Blouse", price: 1990, color: "#c5a059", image: "", mode: "Hanger", desc: "Fluid drape with gold cuff buttons." }
+        { id: "wt1", name: "Pleated Silk Blouse", price: 1990, image: "https://images.unsplash.com/photo-1564257631407-4deb25f9c8e7?auto=format&fit=crop&w=800&q=80", mode: "Hanger", desc: "Fluid drape with gold cuff buttons." }
       ]
     };
 
     const BAGS = [
-      { id: "b1", name: "Structured Leather Tote", price: 2850, color: "#7b5a3c", frames: [] },
-      { id: "b2", name: "Minimalist Crossbody", price: 2150, color: "#2c2a27", frames: [] }
+      { id: "b1", name: "Structured Leather Tote", price: 2850, frames: ["https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80", "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=80"] },
+      { id: "b2", name: "Minimalist Crossbody", price: 2150, frames: ["https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80"] }
     ];
 
     const OTHER_PAGES = {
       jewellery: [
-        { name: "18K Gold-Plated Pendant", price: 1650, note: "Hypoallergenic brass core" },
-        { name: "Pearl Drop Earrings", price: 1290, note: "Everyday evening wear" }
+        { name: "18K Gold-Plated Pendant", price: 1650, note: "Hypoallergenic brass core", image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=800&q=80" },
+        { name: "Pearl Drop Earrings", price: 1290, note: "Everyday evening wear", image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=800&q=80" }
       ],
       electronics: [
-        { name: "ANC Wireless Headphones", price: 4200, note: "35h battery, USB-C" },
-        { name: "65W GaN Fast Charger", price: 1850, note: "Dual port compact brick" }
+        { name: "ANC Wireless Headphones", price: 4200, note: "35h battery, USB-C", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80" },
+        { name: "65W GaN Fast Charger", price: 1850, note: "Dual port compact brick", image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80" }
       ],
       home: [
-        { name: "Travertine Catchall Tray", price: 1450, note: "Natural stone finish" },
-        { name: "Woven Throw Blanket", price: 2300, note: "Warm cream cotton blend" }
+        { name: "Travertine Catchall Tray", price: 1450, note: "Natural stone finish", image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80" },
+        { name: "Woven Throw Blanket", price: 2300, note: "Warm cream cotton blend", image: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=800&q=80" }
       ]
     };
 
@@ -356,17 +342,11 @@
 
     try {
       const saved = JSON.parse(localStorage.getItem("aurel_cart_v1") || "[]");
-      if (Array.isArray(saved)) {
-        cart = saved.filter((x) => x && typeof x.title === "string" && Number.isFinite(Number(x.price)) && Number(x.price) > 0)
-          .map((x) => ({ title: x.title.slice(0, 80), price: Math.round(Number(x.price)) }));
-      }
+      if (Array.isArray(saved)) cart = saved.filter((x) => x && typeof x.title === "string" && Number.isFinite(Number(x.price)) && Number(x.price) > 0);
     } catch { cart = []; }
 
     const cartDrawer = document.getElementById("cartDrawer");
-
-    function saveCart() {
-      try { localStorage.setItem("aurel_cart_v1", JSON.stringify(cart)); } catch {}
-    }
+    const saveCart = () => { try { localStorage.setItem("aurel_cart_v1", JSON.stringify(cart)); } catch {} };
 
     function renderSubCats() {
       const wrap = document.getElementById("subCatPills");
@@ -379,9 +359,7 @@
         btn.addEventListener("click", () => {
           activeSubCat = cat;
           selectedGarment = CLOTHING[cat][0];
-          renderSubCats();
-          renderHangers();
-          renderGarmentDetail();
+          renderSubCats(); renderHangers(); renderGarmentDetail();
         });
         wrap.appendChild(btn);
       });
@@ -391,24 +369,20 @@
       const row = document.getElementById("hangerRow");
       row.innerHTML = "";
       const q = filterText.trim().toLowerCase();
-      const items = CLOTHING[activeSubCat].filter((it) => !q || it.name.toLowerCase().includes(q));
-      items.forEach((item) => {
+      CLOTHING[activeSubCat].filter((it) => !q || it.name.toLowerCase().includes(q)).forEach((item) => {
         const card = document.createElement("div");
         card.className = "hanger-card" + (item.id === selectedGarment.id ? " selected" : "");
-        const mediaHtml = isSafeUrl(item.image)
-          ? `<div class="media-box"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" /></div>`
-          : `<div class="media-box" style="background:${escapeHtml(item.color)}; color:#fff; font-weight:700; font-size:13px;">${escapeHtml(item.mode)}</div>`;
+        const imgSrc = isSafeUrl(item.image) ? escapeHtml(item.image) : "";
         card.innerHTML = `
-          ${item.mode === "Hanger" ? '<div class="hook"></div>' : '<div class="muted" style="font-size:11px; margin-bottom:6px;">DRAPE & SWATCH</div>'}
-          ${mediaHtml}
+          ${item.mode === "Hanger" ? '<div class="hanger-top"></div>' : '<div class="muted" style="font-size:11px; margin-bottom:6px; font-weight:700;">DRAPE & SWATCH</div>'}
+          <div class="media-box">
+            <img src="${imgSrc}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" />
+            <span class="drape-badge">${escapeHtml(item.mode)}</span>
+          </div>
           <div style="font-weight:700; font-size:14px;">${escapeHtml(item.name)}</div>
           <div class="muted">৳${item.price.toLocaleString()}</div>
         `;
-        card.addEventListener("click", () => {
-          selectedGarment = item;
-          renderHangers(filterText);
-          renderGarmentDetail();
-        });
+        card.addEventListener("click", () => { selectedGarment = item; renderHangers(filterText); renderGarmentDetail(); });
         row.appendChild(card);
       });
     }
@@ -433,11 +407,8 @@
         b.addEventListener("click", () => { selectedSize = s; renderGarmentDetail(); });
         sizeWrap.appendChild(b);
       });
-      document.getElementById("addGarmentBtn").addEventListener("click", () => {
-        addToCart(`${selectedGarment.name} (${selectedSize})`, selectedGarment.price);
-      });
-      document.getElementById("tryonOverlay").innerHTML =
-        `Selected garment overlay: <strong>${escapeHtml(selectedGarment.name)}</strong> · Size <strong>${escapeHtml(selectedSize)}</strong>`;
+      document.getElementById("addGarmentBtn").addEventListener("click", () => addToCart(`${selectedGarment.name} (${selectedSize})`, selectedGarment.price));
+      document.getElementById("tryonOverlay").innerHTML = `Selected garment overlay: <strong>${escapeHtml(selectedGarment.name)}</strong> · Size <strong>${escapeHtml(selectedSize)}</strong>`;
     }
 
     function renderBags() {
@@ -457,23 +428,13 @@
 
     function updateBagStage() {
       const deg = Number(document.getElementById("bagSlider").value) || 0;
+      const frames = (selectedBag.frames || []).filter(isSafeUrl);
       const img = document.getElementById("bagSpinImg");
-      const fallback = document.getElementById("bagFallback");
-      const validFrames = Array.isArray(selectedBag.frames) ? selectedBag.frames.filter(isSafeUrl) : [];
-
-      if (validFrames.length > 0) {
-        const idx = Math.floor((deg % 360) / 360 * validFrames.length) % validFrames.length;
-        img.src = validFrames[idx];
-        img.style.display = "block";
-        fallback.style.display = "none";
-      } else {
-        img.style.display = "none";
-        fallback.style.display = "block";
-        fallback.style.transform = `perspective(700px) rotateY(${deg * 0.25}deg)`;
-        document.getElementById("bagAngleLabel").textContent = `${deg}° · 360° VIEW`;
-        document.getElementById("bagName").textContent = selectedBag.name;
-        document.getElementById("bagPrice").textContent = `৳${selectedBag.price.toLocaleString()}`;
+      if (frames.length) {
+        const idx = Math.floor((deg % 360) / 360 * frames.length) % frames.length;
+        img.src = frames[idx];
       }
+      img.style.transform = `perspective(700px) rotateY(${((deg % 360) - 180) * 0.14}deg)`;
     }
 
     function renderSimplePages() {
@@ -485,6 +446,7 @@
           const card = document.createElement("div");
           card.className = "panel";
           card.innerHTML = `
+            <div class="media-box"><img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name)}" referrerpolicy="no-referrer" /></div>
             <h3>${escapeHtml(it.name)}</h3>
             <p class="muted" style="margin:6px 0;">${escapeHtml(it.note)}</p>
             <div style="font-weight:700; margin-bottom:10px;">৳${it.price.toLocaleString()}</div>
@@ -499,19 +461,13 @@
     function addToCart(title, price) {
       if (!Number.isFinite(price) || price <= 0) return;
       cart.push({ title: String(title).slice(0, 80), price: Math.round(price) });
-      saveCart();
-      renderCart();
-      cartDrawer.classList.add("open");
+      saveCart(); renderCart(); cartDrawer.classList.add("open");
     }
 
     function renderCart() {
       document.getElementById("cartCount").textContent = String(cart.length);
       const list = document.getElementById("cartItems");
-      if (!cart.length) {
-        list.innerHTML = `<p class="muted">Cart is empty.</p>`;
-        document.getElementById("cartTotals").textContent = "";
-        return;
-      }
+      if (!cart.length) { list.innerHTML = `<p class="muted">Cart is empty.</p>`; document.getElementById("cartTotals").textContent = ""; return; }
       list.innerHTML = "";
       cart.forEach((c, i) => {
         const row = document.createElement("div");
@@ -519,118 +475,71 @@
         const span = document.createElement("span");
         span.textContent = `${c.title} — ৳${c.price.toLocaleString()}`;
         const del = document.createElement("button");
-        del.type = "button";
-        del.className = "pill";
-        del.textContent = "x";
+        del.type = "button"; del.className = "pill"; del.textContent = "x";
         del.addEventListener("click", () => { cart.splice(i, 1); saveCart(); renderCart(); });
-        row.append(span, del);
-        list.appendChild(row);
+        row.append(span, del); list.appendChild(row);
       });
-
       const subtotal = cart.reduce((s, x) => s + x.price, 0);
       const discount = couponApplied ? Math.round(subtotal * 0.1) : 0;
       const afterDisc = Math.max(0, subtotal - discount);
-      const zone = document.getElementById("zoneSelect").value;
-      const shipping = afterDisc >= 1000 ? 0 : (zone === "outside" ? 120 : 60);
-      const total = afterDisc + shipping;
-
+      const shipping = afterDisc >= 1000 ? 0 : (document.getElementById("zoneSelect").value === "outside" ? 120 : 60);
       document.getElementById("cartTotals").innerHTML = `
         <div>Subtotal: ৳${subtotal.toLocaleString()}</div>
         <div>Discount: -৳${discount.toLocaleString()}</div>
         <div>Shipping: ৳${shipping.toLocaleString()}</div>
-        <div style="font-weight:700; margin-top:6px;">Total: ৳${total.toLocaleString()}</div>
+        <div style="font-weight:700; margin-top:6px;">Total: ৳${(afterDisc + shipping).toLocaleString()}</div>
       `;
     }
 
-    document.getElementById("enterStoreBtn").addEventListener("click", () => {
-      document.getElementById("welcomeOverlay").classList.add("hidden");
-    });
-
+    document.getElementById("enterStoreBtn").addEventListener("click", () => document.getElementById("welcomeOverlay").classList.add("hidden"));
     document.querySelectorAll(".cat-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".cat-tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const page = btn.dataset.page;
-        ["clothing", "bags", "jewellery", "electronics", "home"].forEach((p) => {
-          document.getElementById(`page-${p}`).style.display = p === page ? "block" : "none";
-        });
+        ["clothing", "bags", "jewellery", "electronics", "home"].forEach((p) => { document.getElementById(`page-${p}`).style.display = p === page ? "block" : "none"; });
       });
     });
-
-    document.getElementById("searchBtn").addEventListener("click", () => {
-      renderHangers(document.getElementById("searchInput").value);
-    });
+    document.getElementById("searchBtn").addEventListener("click", () => renderHangers(document.getElementById("searchInput").value));
     document.getElementById("bagSlider").addEventListener("input", updateBagStage);
     document.getElementById("addBagBtn").addEventListener("click", () => addToCart(`${selectedBag.name} (360°)`, selectedBag.price));
     document.getElementById("openCartBtn").addEventListener("click", () => cartDrawer.classList.add("open"));
     document.getElementById("closeCartBtn").addEventListener("click", () => cartDrawer.classList.remove("open"));
     document.getElementById("zoneSelect").addEventListener("change", renderCart);
-
     document.getElementById("applyCouponBtn").addEventListener("click", () => {
-      const code = document.getElementById("couponInput").value.trim().toUpperCase();
-      couponApplied = code === "AUREL10";
+      couponApplied = document.getElementById("couponInput").value.trim().toUpperCase() === "AUREL10";
       document.getElementById("orderStatus").textContent = couponApplied ? "AUREL10 applied (10% off)." : "Invalid promo code.";
       renderCart();
     });
-
     document.getElementById("copyBkashBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText("01741770042");
-        document.getElementById("orderStatus").textContent = "Copied 01741770042 (Ref: Abdullah Wafi).";
-      } catch {
-        document.getElementById("orderStatus").textContent = "bKash: 01741770042 (Ref: Abdullah Wafi).";
-      }
+      try { await navigator.clipboard.writeText("01741770042"); } catch {}
+      document.getElementById("orderStatus").textContent = "bKash: 01741770042 (Ref: Abdullah Wafi).";
     });
-
     document.getElementById("startCamBtn").addEventListener("click", async () => {
       try {
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-        const v = document.getElementById("camVideo");
-        v.srcObject = camStream;
-        v.style.display = "block";
+        const v = document.getElementById("camVideo"); v.srcObject = camStream; v.style.display = "block";
         document.getElementById("uploadedPreview").style.display = "none";
-      } catch {
-        document.getElementById("orderStatus").textContent = "Camera blocked/unavailable. Use photo upload.";
-      }
+      } catch { document.getElementById("orderStatus").textContent = "Camera blocked/unavailable. Use photo upload."; }
     });
-
     document.getElementById("stopCamBtn").addEventListener("click", () => {
       if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
       document.getElementById("camVideo").style.display = "none";
     });
-
     document.getElementById("photoInput").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 5 * 1024 * 1024) return;
       document.getElementById("stopCamBtn").click();
       if (uploadedBlobUrl) URL.revokeObjectURL(uploadedBlobUrl);
       uploadedBlobUrl = URL.createObjectURL(file);
-      const img = document.getElementById("uploadedPreview");
-      img.src = uploadedBlobUrl;
-      img.style.display = "block";
+      const img = document.getElementById("uploadedPreview"); img.src = uploadedBlobUrl; img.style.display = "block";
     });
-
     document.getElementById("placeOrderBtn").addEventListener("click", () => {
       if (!cart.length) return;
-      document.getElementById("orderStatus").textContent =
-        "Order draft ready. Send bKash Personal to 01741770042 (Ref: Abdullah Wafi) or confirm COD.";
+      document.getElementById("orderStatus").textContent = "Order draft ready. Send bKash Personal to 01741770042 (Ref: Abdullah Wafi) or confirm COD.";
     });
 
-    const targetLaunch = Date.now() + 12 * 24 * 60 * 60 * 1000;
-    setInterval(() => {
-      const rem = Math.max(0, targetLaunch - Date.now());
-      const d = Math.floor(rem / 86400000);
-      const h = Math.floor((rem % 86400000) / 3600000);
-      const m = Math.floor((rem % 3600000) / 60000);
-      document.getElementById("countdownText").textContent = `Launch in ${d}d : ${String(h).padStart(2,"0")}h : ${String(m).padStart(2,"0")}m`;
-    }, 60000);
-
-    renderSubCats();
-    renderHangers();
-    renderGarmentDetail();
-    renderBags();
-    renderSimplePages();
-    renderCart();
+    renderSubCats(); renderHangers(); renderGarmentDetail(); renderBags(); renderSimplePages(); renderCart();
   </script>
 </body>
 </html>
