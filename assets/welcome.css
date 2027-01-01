@@ -1,0 +1,79 @@
+/* welcome screen er original rong */
+#welcomeOverlay{--gold:#C4962A;--gold-dark:#A57B1A;--ink:#171717;--muted:#6B655B}
+/* Welcome screen — apnar original code, hubohu */
+    /* Full-Screen Welcome Splash Overlay */
+    .welcome-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: #FFFFFF;
+      display: grid; grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .welcome-overlay.hidden {
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .welcome-left {
+      padding: 48px 8%;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      z-index: 2;
+      background: linear-gradient(90deg, #FFFFFF 82%, rgba(255,255,255,0) 100%);
+    }
+    .welcome-logo-ring {
+      width: 170px; height: 170px; border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: grid; place-items: center;
+      background: #FFFFFF;
+      box-shadow: 0 12px 32px rgba(196, 150, 42, 0.14);
+      margin-bottom: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+    .welcome-logo-ring img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .logo-fallback {
+      font-family: 'Cormorant Garamond', serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #A57B1A; line-height: 1;
+    }
+    .logo-fallback strong { font-size: 3.4rem; letter-spacing: -2px; }
+    .logo-fallback span { font-size: 0.95rem; letter-spacing: 3px; font-weight: 700; margin-top: 2px; }
+    .welcome-kicker {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 2.2px;
+      text-transform: uppercase; color: var(--gold-dark); margin-bottom: 8px;
+    }
+    .welcome-left h1 {
+      font-size: clamp(2.3rem, 4vw, 3.6rem);
+      color: var(--ink); line-height: 1.08; margin-bottom: 12px;
+    }
+    .welcome-left p {
+      font-size: 0.96rem; color: var(--muted); max-width: 420px; margin-bottom: 26px;
+    }
+    .welcome-cta {
+      background: var(--gold); color: #FFFFFF; border: none;
+      padding: 14px 32px; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(196, 150, 42, 0.28);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .welcome-cta:hover { background: var(--gold-dark); transform: translateY(-2px); }
+    .welcome-trust {
+      margin-top: 20px; font-size: 0.78rem; color: var(--muted); font-weight: 600;
+    }
+    .welcome-right {
+      position: relative; height: 100%; width: 100%; overflow: hidden;
+    }
+    .welcome-right img {
+      width: 100%; height: 100%; object-fit: cover; filter: brightness(1.02) saturate(0.92);
+    }
+    .welcome-right::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0.68) 28%, rgba(255,255,255,0.08) 100%);
+      z-index: 1;
+    }
+    @media (max-width: 860px) {
+      .welcome-overlay { grid-template-columns: 1fr; }
+      .welcome-right { position: absolute; inset: 0; opacity: 0.22; }
+      .welcome-right::before { background: rgba(255,255,255,0.55); }
+      .welcome-left { background: transparent; padding: 32px 6%; }
+    }

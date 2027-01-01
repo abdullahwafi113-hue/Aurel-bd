@@ -1,0 +1,44 @@
+/* Home Living: warm off-white, boro headline, gol kona card */
+body[data-page="home-living"]{background:#f1ede6}
+.f{max-width:1180px;margin:0 auto;padding:0 18px}
+.f-intro{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;padding:42px 0 26px}
+.f-kicker{font-size:.7rem;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#6d665d}
+.f-intro h1{font:600 clamp(2.8rem,6.6vw,5.6rem)/1 'Outfit','Plus Jakarta Sans',sans-serif;letter-spacing:-.03em;margin:14px 0 16px}
+.f-intro p{color:#6d665d;max-width:430px;font-size:1rem}
+.f-scene{position:relative;height:clamp(320px,44vw,470px);border-radius:26px;overflow:hidden;background:linear-gradient(#d9d2c6 0 68%,#b89c78 68% 70%,#a98d69 100%)}
+.f-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,250,235,.55) 0 18%,transparent 42%);pointer-events:none}
+.f-scene img{position:absolute;filter:drop-shadow(16px 14px 14px rgba(60,40,20,.28))}
+.f-scene .s-lamp{height:62%;right:9%;bottom:24%}
+.f-scene .s-vase{height:40%;left:12%;bottom:22%}
+.f-scene .s-cushion{height:32%;left:36%;bottom:17%}
+.f-scene .s-throw{width:44%;right:30%;bottom:4%}
+@media(max-width:780px){.f-intro{grid-template-columns:1fr;padding-top:26px}}
+.f-filter{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid #dcd5c9;border-bottom:1px solid #dcd5c9;padding:16px 0;margin-bottom:22px;scroll-margin-top:90px}
+.f-filter button{border:1px solid #d8d0c3;background:transparent;border-radius:99px;padding:10px 20px;font-weight:600;font-size:.82rem}
+.f-filter button.active{background:#171613;border-color:#171613;color:#fff}
+.f-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px}
+@media(max-width:420px){.f-grid{grid-template-columns:1fr}}
+.f-card{background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.f-pic{position:relative;aspect-ratio:4/4.4;cursor:pointer;overflow:hidden;border-radius:22px}
+.f-pic.wall{background:linear-gradient(#e4ded4 0 72%,#c9b193 72%,#bda283)}
+.f-pic.dark{background:radial-gradient(circle at 62% 30%,#5b4a38,#211a14 75%)}
+.f-pic.teal{background:radial-gradient(circle at 50% 25%,#3f8b8d,#1d5457)}
+.f-pic.clay{background:linear-gradient(#cf9b7d 0 72%,#a9765a 72%)}
+.f-pic img{position:absolute;left:14%;top:12%;width:72%;height:72%;object-fit:contain;object-position:bottom;filter:drop-shadow(18px 18px 18px rgba(30,20,10,.32));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.f-pic:hover img{transform:scale(1.07) translateY(-6px)}
+.f-badge{position:absolute;left:16px;top:16px;z-index:2;background:#f6f3ee;border-radius:99px;padding:6px 13px;font-size:.62rem;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+.f-heart{position:absolute;right:14px;top:14px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:#f6f3ee}
+.f-meta{padding:18px 20px 20px}
+.f-line{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.f-line h3{font:600 1.18rem/1.25 'Outfit','Plus Jakarta Sans',sans-serif;cursor:pointer}
+.f-line b{font-size:1.1rem}
+.f-meta p{color:#7b746a;font-size:.86rem;margin:4px 0 12px}
+.f-add{border:1px solid #171613;background:transparent;border-radius:99px;padding:9px 18px;font-weight:700;font-size:.78rem}
+.f-add:hover{background:#171613;color:#fff}
+.f-journal{margin-top:46px;background:#171613;color:#fff;border-radius:26px;padding:clamp(28px,5vw,60px)}
+.f-journal small{letter-spacing:2.4px;text-transform:uppercase;opacity:.55;font-size:.66rem}
+.f-journal h2{font:600 clamp(2rem,5vw,3.4rem)/1.05 'Outfit','Plus Jakarta Sans',sans-serif;margin:14px 0;max-width:560px}
+.f-journal p{opacity:.65;max-width:460px;font-size:.9rem}
+.f-journal button{margin-top:20px;background:#f1ede6;color:#171613;border:0;border-radius:99px;padding:13px 24px;font-weight:800;font-size:.8rem}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
