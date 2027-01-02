@@ -137,11 +137,46 @@ tr.on{background:#f3e9cd;font-weight:800}
 .msg.err{color:var(--danger)}
 
 /* ---------- try-on ---------- */
-.tryon{max-width:560px;padding:16px;text-align:center}
-.tryon h3{font-size:1.5rem;padding:0 36px}
-.tryon canvas{width:100%;max-height:60vh;object-fit:contain;background:#1d1c1a;border-radius:14px;touch-action:none;margin-top:8px}
-.tryon .sliders{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.74rem;text-align:left;margin-top:8px;align-items:center}
+#tryBox{z-index:360}
+.tryon{max-width:920px;padding:14px}
+.try-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.try-head h3{font-size:1.5rem}
+.try-head div{display:flex;gap:6px}
+.try-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.try-side{min-width:0}
+.try-stage{position:relative;background:#1d1c1a;border-radius:16px;overflow:hidden;display:flex;justify-content:center}
+.try-stage canvas{width:100%;max-height:72vh;object-fit:contain;display:block;touch-action:none}
+.try-guide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding-bottom:18px;color:#fff;pointer-events:none;text-align:center;text-shadow:0 1px 8px #000}
+.try-guide[hidden]{display:none}
+.try-guide svg{width:62%;max-height:68%;fill:none;stroke:rgba(255,255,255,.65);stroke-width:2;stroke-dasharray:7 7;margin-bottom:auto;margin-top:12%}
+.try-guide b{font-size:1.05rem}
+.try-guide span{font-size:.72rem;opacity:.85}
+.try-open{display:none}
+.try-title{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.try-title b{font:600 1.35rem 'Cormorant Garamond',serif}
+.try-title span{font-weight:800;white-space:nowrap}
+.try-strip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;position:relative;scrollbar-width:thin}
+.try-strip button{flex:0 0 62px;height:76px;border-radius:10px;border:1px solid var(--border);background:#f3ede2;padding:4px}
+.try-strip button.active{border:2px solid var(--gold);background:#fff}
+.try-strip img{width:100%;height:100%;object-fit:contain}
+.tryon .sliders{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.74rem;margin-top:10px;align-items:center}
 .tryon input[type=range]{accent-color:var(--gold);width:100%}
+@media(max-width:720px){
+  .try-main{grid-template-columns:minmax(0,1fr);gap:10px}
+  .try-stage canvas{max-height:52vh}
+}
+/* minimised: a small floating window, the shop stays usable */
+#tryBox.mini{background:none;backdrop-filter:none;pointer-events:none;align-items:flex-end;justify-content:flex-start}
+#tryBox.mini .modal{pointer-events:auto;width:190px;padding:6px;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
+#tryBox.mini .try-head{margin-bottom:4px}
+#tryBox.mini .try-head h3,#tryBox.mini .try-side,#tryBox.mini #tryMini,#tryBox.mini .try-guide span,#tryBox.mini .try-guide svg{display:none}
+#tryBox.mini .try-head{justify-content:flex-end}
+#tryBox.mini .try-main{grid-template-columns:minmax(0,1fr)}
+#tryBox.mini .try-stage canvas{max-height:250px}
+#tryBox.mini .try-open{display:block;position:absolute;left:8px;top:8px;border:0;border-radius:99px;background:rgba(255,255,255,.9);font-size:.68rem;font-weight:800;padding:5px 10px}
+#tryBox.mini .try-guide{justify-content:flex-end;padding-bottom:8px}
+@media(max-width:520px){#tryBox.mini .modal{width:140px}#tryBox.mini .try-stage canvas{max-height:180px}}
+
 .note{font-size:.72rem;color:var(--muted);margin-top:8px}
 
 /* ---------- home ---------- */
@@ -173,3 +208,26 @@ footer a{display:block;text-decoration:underline;padding:2px 0}
 #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,90px);opacity:0;pointer-events:none;background:#171717;color:#fff;padding:10px 20px;border-radius:99px;font-size:.82rem;font-weight:700;z-index:500;transition:.25s;white-space:nowrap}
 #toast.show{transform:translate(-50%,0);opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Facebook bar ---------- */
+.fb-bar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;background:#1d1c1a;color:#d8d0bd;font-size:.74rem;padding:7px 14px;min-height:34px;text-align:center}
+.fb-bar a{color:#f0d58a;font-weight:800;border-bottom:1px solid rgba(240,213,138,.5)}
+@media(max-width:480px){.fb-bar span{display:none}}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+
+/* ---------- home polish ---------- */
+.hero{background:radial-gradient(120% 80% at 50% 0%,#fffdf6 0%,#f7f3eb 55%,#efe6d3 100%)}
+.hero-kicker{font-size:.7rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--gold-dark)}
+.hero-title{font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;margin-top:22px}
+.hero .hero-title+p{margin:8px 0 16px}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero-trust{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;list-style:none;margin-top:18px}
+.hero-trust li{font-size:.72rem;font-weight:700;color:var(--muted);border:1px solid var(--border);background:rgba(255,253,248,.7);border-radius:99px;padding:6px 14px}
+.tile{animation:rise-in .6s both}
+.tile:nth-child(2){animation-delay:.07s}.tile:nth-child(3){animation-delay:.14s}.tile:nth-child(4){animation-delay:.21s}.tile:nth-child(5){animation-delay:.28s}
+@keyframes rise-in{from{opacity:0;transform:translateY(18px)}}
+.tile:hover{box-shadow:0 18px 38px rgba(80,60,20,.14);border-color:#d9c48a}
+.tile img{transition:transform .45s}
+.tile:hover img{transform:scale(1.05)}
+.tile b{padding:10px 8px 0;position:relative;background:var(--surface)}
+.tile small{display:block;font-size:.72rem;color:var(--muted);padding:0 8px 12px;position:relative;background:var(--surface)}

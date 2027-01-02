@@ -1,4 +1,4 @@
-/* Home Living page: boro headline, filter, boro gol-kona card */
+/* Home Living page: large headline, filters, rounded cards */
 const F = PRODUCTS.filter(p => p.cat === "home-living");
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { threshold: .1 });
 const reveal = root => root.querySelectorAll(".rv:not(.in)").forEach(el => seen.observe(el));
@@ -29,7 +29,7 @@ document.addEventListener("click", e => {
   if (f) renderF(f.dataset.fkind);
   if (see) { renderF(see.dataset.fsee); $("fShop").scrollIntoView(); }
 });
-/* hero jinish gulo scroll e alada gotite nore */
+/* hero items move at different speeds on scroll */
 (() => {
   const layers = [...document.querySelectorAll("[data-depth]")];
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

@@ -1,5 +1,5 @@
-/* Aurel BD hanger rail — majher jama shamne, pasher gulo kat hoye thashathashi kore jhule.
-   Pendulum + cloth physics: protita kapor er nijer "feel" (PHYSICS). */
+/* Aurel BD hanger rail — the centre garment faces front, the side ones hang angled and packed together.
+   Pendulum + cloth physics: each garment type has its own feel (PHYSICS). */
 const PHYSICS = {
   //          height  swing  damping cloth-lag ripple
   shirt:   { h: .80, w: 4.6, z: .14, lag: 9,   rip: .7 },
@@ -16,7 +16,7 @@ function loadImage(src) {
     im.onload = () => ok(im); im.onerror = () => { delete imageCache[src]; no(new Error(src)); }; im.src = src;
   }));
 }
-/* ekrong silhouette: choto size e banale naram chhaya hoy */
+/* single-colour silhouette: scaled down it makes a soft shadow */
 function silhouette(im, width, color) {
   const c = document.createElement("canvas"), w = width, h = Math.round(width * im.height / im.width);
   c.width = w + 8; c.height = h + 8;
@@ -43,7 +43,7 @@ class HangerRail {
     this.ph = PHYSICS[type];
     this.items = products.map((p, i) => ({ p, im: ims[i], sh: silhouette(ims[i], 40, "#1c120a"), dim: silhouette(ims[i], 360, "#140d08"), th: 0, om: 0, bend: 0 }));
     this.target = index;
-    this.pos = this.reduce ? index : index - 1.1; this.vel = 0; // pash theke slide kore ashe
+    this.pos = this.reduce ? index : index - 1.1; this.vel = 0; // slides in from the side
     this.items.forEach((it, i) => it.om = this.reduce ? 0 : .5 + .14 * Math.sin(i * 2.3));
     this.changed(); this.run();
   }
@@ -66,7 +66,7 @@ class HangerRail {
     const ratio = this.items.reduce((s, it) => s + it.im.width / it.im.height, 0) / this.items.length;
     const maxW = this.W * (narrow ? .68 : .3);
     if (h * ratio > maxW) h = maxW / ratio;
-    const railY = minY + Math.max(0, maxH - h) * .42; // majhkhane boshe
+    const railY = minY + Math.max(0, maxH - h) * .42; // sits in the middle
     const w = h * ratio, side = w * .38;
     return { railY, h, w, s1: w * .5 + side * .5 + (narrow ? 0 : w * .1), s2: side * (narrow ? .5 : .62) };
   }
@@ -74,7 +74,7 @@ class HangerRail {
     const d = i - this.pos, a = Math.abs(d);
     return this.W / 2 + Math.sign(d) * (m.s1 * Math.min(a, 1) + m.s2 * Math.max(0, a - 1));
   }
-  /* rail ta halka baka: dui pash ektu niche */
+  /* the rail curves slightly: both ends sit a little lower */
   railAt(x, m) { const u = (x - this.W / 2) / (this.W / 2); return m.railY + this.H * .028 * u * u; }
   run() {
     if (this.raf || !this.visible || !this.items.length) return;
@@ -103,7 +103,7 @@ class HangerRail {
       const P = this.ph;
       this.items.forEach((it, i) => {
         const w = P.w * (1 + .05 * Math.sin(i * 1.7));
-        // rail er gotir ulta dike hem pichhiye jay, tarpor dulte dulte thame
+        // the hem lags behind the rail, then swings to rest
         it.om += (-w * w * it.th - 2 * P.z * w * it.om - acc * .12 - this.vel * .26) * h;
         it.th += it.om * h;
         it.th = Math.max(-.22, Math.min(.22, it.th));
@@ -124,7 +124,7 @@ class HangerRail {
       const it = this.items[i], d = Math.abs(i - this.pos), f = Math.min(1, d);
       const ease = f * f * (3 - 2 * f);
       const s = 1 - .07 * ease, h = m.h * s, fw = h * it.im.width / it.im.height;
-      const w = fw * (1 - .6 * ease); // pasher jama ghure ache, tai shoru
+      const w = fw * (1 - .6 * ease); // side garments are turned, so narrower
       const x = this.xOf(i, m);
       if (x + w < -30 || x - w > W + 30) continue;
       const hx = it.p.hx || .5, hang = this.railAt(x, m);
@@ -132,17 +132,17 @@ class HangerRail {
       const breeze = this.reduce ? 0 : Math.sin(t * .9 + i * 1.9) * .005;
       const th = it.th + breeze, lagPx = (it.bend - it.th) * h * .95;
       const skew = Math.sign(i - this.pos) * .035 * ease;
-      // deyale chhaya
+      // shadow on the wall
       g.save(); g.translate(x + 26 - 10 * ease, y + 26); g.rotate(th * .9); g.globalAlpha = .22 - .08 * ease;
       const k = w / it.sh.w, kv = h / it.sh.h;
       g.drawImage(it.sh.c, -w * hx - it.sh.pad * k, -it.sh.pad * kv, it.sh.c.width * k, it.sh.c.height * kv);
       g.restore();
-      // kapor: strip e vag kore bakano
+      // cloth: bend it in strips
       g.save(); g.translate(x, hang); g.rotate(th); g.translate(0, y - hang);
       const energy = Math.min(1, Math.abs(it.om) * 2.2 + Math.abs(this.vel) * .5);
       const off = q => lagPx * q * q + Math.sin(q * 7 - t * 7 + i) * this.ph.rip * energy * q * q * 2.4 + skew * h * q * .35;
       this.strips(g, it.im, it.im.width, it.im.height, w, h, hx, off, 26);
-      if (ease > .02) { // pashe ektu ondhokar = gobhirota
+      if (ease > .02) { // slightly darker at the sides for depth
         const D = it.dim, sx = it.im.width;
         g.globalAlpha = .2 * ease;
         g.drawImage(D.c, D.pad, D.pad, D.w, D.h, -w * hx + off(.5), 0, w, h);
@@ -175,7 +175,7 @@ class HangerRail {
     g.translate(0, -1.4); g.strokeStyle = "#e9eaec"; g.lineWidth = 2.2; this.railPath(g, m, x0, x1); g.stroke();
     g.restore();
   }
-  /* hanger er matha rail er upor diye */
+  /* the hanger head sits over the rail */
   drawHooks(g, m) {
     for (const b of this.boxes) {
       const it = this.items[b.i], x = this.xOf(b.i, m), y = this.railAt(x, m);
@@ -217,7 +217,7 @@ class HangerRail {
     c.addEventListener("wheel", e => {
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const dir = Math.sign(d), i = this.index;
-      if (!dir || (dir < 0 && i === 0) || (dir > 0 && i === this.items.length - 1)) return; // sheshe page scroll hobe
+      if (!dir || (dir < 0 && i === 0) || (dir > 0 && i === this.items.length - 1)) return; // at either end, let the page scroll
       e.preventDefault();
       acc += d;
       const now = performance.now();
@@ -231,7 +231,7 @@ class HangerRail {
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) this.run(); });
   }
-  /* majher jama kothay ache (detail view e boro hoye jawar animation er jonno) */
+  /* position of the centre garment, used for the enlarge animation */
   rectOf(i) {
     const b = (this.boxes || []).find(x => x.i === i), r = this.cv.getBoundingClientRect();
     return b ? { left: r.left + b.x0, top: r.top + b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 } : null;

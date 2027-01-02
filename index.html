@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aurel BD — Shop Smart. Live Better.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/bot.css">
 <link rel="stylesheet" href="assets/welcome.css">
 </head>
 <body data-page="home">
@@ -13,7 +15,7 @@
   <div class="welcome-overlay hidden" id="welcomeOverlay">
     <div class="welcome-left">
       <div class="welcome-logo-ring">
-        <img src="logo.png" alt="Aurel BD Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <img src="logo.png" alt="Aurel BD Logo" id="welcomeLogo" />
         <div class="logo-fallback" style="display:none;">
           <strong>AB</strong>
           <span>AUREL BD</span>
@@ -22,7 +24,7 @@
       <div class="welcome-kicker">Premium Shopping Destination</div>
       <h1>Welcome to Aurel BD</h1>
       <p>Shop smart, live better. Explore curated fashion, home living, and daily essentials crafted for you.</p>
-      <button class="welcome-cta" onclick="enterStore()">Explore Our Products →</button>
+      <button class="welcome-cta" id="welcomeCta">Explore Our Products →</button>
       <div class="welcome-trust">★ Fast Delivery Across Bangladesh • 7-Day Easy Return • Secure Checkout</div>
     </div>
     <div class="welcome-right">
@@ -31,23 +33,26 @@
   </div>
 <main>
 <section class="hero">
+  <div class="hero-kicker">New Season 2027 • Dhaka, Bangladesh</div>
   <div class="word serif">AUREL</div>
   <div class="hero-rail"><img src="images/g-olive.webp" alt=""><img src="images/g-panjabi.webp" alt=""><img src="images/g-cream.webp" alt=""><img src="images/g-navy.webp" alt=""><img src="images/g-charcoal.webp" alt=""></div>
-  <p>Premium fashion, bags, jewellery, electronics ar home living, ek jaygay.</p>
-  <a class="btn" href="clothing.html">Explore Collection →</a>
+  <h1 class="hero-title">Shop smart. Live better.</h1>
+  <p>Premium fashion, bags, jewellery, electronics and home living, all in one place.</p>
+  <div class="hero-cta"><a class="btn" href="clothing.html">Explore Collection →</a><button class="btn ghost" data-try="cream">✦ Try it on</button></div>
+  <ul class="hero-trust"><li>Free delivery over ৳1,000</li><li>7-day return</li><li>bKash &amp; Cash on Delivery</li></ul>
 </section>
 <div class="wrap">
   <div class="tiles">
-    <a class="tile" href="clothing.html"><img src="images/g-panjabi.webp" alt=""><b>Clothing</b></a>
-    <a class="tile" href="bags.html"><img src="images/spin-tan-0.webp" alt=""><b>Bags • 360°</b></a>
-    <a class="tile" href="jewellery.html"><img src="images/c-jhumka.webp" alt=""><b>Jewellery</b></a>
-    <a class="tile" href="electronics.html"><img src="images/headphones.webp" alt=""><b>Electronics</b></a>
-    <a class="tile" href="home-living.html"><img src="images/c-lamp.webp" alt=""><b>Home Living</b></a>
+    <a class="tile" href="clothing.html"><img src="images/g-panjabi.webp" alt=""><b>Clothing</b><small>Hanger studio &amp; try-on</small></a>
+    <a class="tile" href="bags.html"><img src="images/spin-tan-0.webp" alt=""><b>Bags • 360°</b><small>Turn them around</small></a>
+    <a class="tile" href="jewellery.html"><img src="images/c-jhumka.webp" alt=""><b>Jewellery</b><small>Everyday sparkle</small></a>
+    <a class="tile" href="electronics.html"><img src="images/headphones.webp" alt=""><b>Electronics</b><small>Sound &amp; power</small></a>
+    <a class="tile" href="home-living.html"><img src="images/c-lamp.webp" alt=""><b>Home Living</b><small>Calm corners</small></a>
   </div>
   <section class="sec"><div class="info-grid">
-    <div class="info-card"><h3>Delivery</h3><p>৳1,000+ order e free. Noile Inside Dhaka ৳60, Outside Dhaka ৳120.</p></div>
-    <div class="info-card"><h3>Payment</h3><p>bKash Send Money ar Cash on Delivery.</p></div>
-    <div class="info-card"><h3>7-Day Return</h3><p>Product e somossha thakle 7 diner moddhe janan.</p></div>
+    <div class="info-card"><h3>Delivery</h3><p>Free on orders over ৳1,000. Otherwise ৳60 inside Dhaka, ৳120 outside.</p></div>
+    <div class="info-card"><h3>Payment</h3><p>bKash Send Money and Cash on Delivery.</p></div>
+    <div class="info-card"><h3>7-Day Return</h3><p>Any problem with a product? Tell us within 7 days.</p></div>
   </div></section>
 </div>
 </main>
@@ -55,28 +60,7 @@
 <script src="assets/rail.js"></script>
 <script src="assets/shop.js"></script>
 <script src="assets/tryon.js"></script>
-<script>
-/* Welcome Overlay Logic (sessionStorage) — original */
-function initWelcome() {
-  const seen = sessionStorage.getItem("aurel_welcome_seen");
-  const overlay = document.getElementById("welcomeOverlay");
-  if (!seen) {
-    overlay.classList.remove("hidden");
-    document.body.style.overflow = "hidden";
-  }
-}
-function enterStore() {
-  sessionStorage.setItem("aurel_welcome_seen", "true");
-  document.getElementById("welcomeOverlay").classList.add("hidden");
-  document.body.style.overflow = "";
-}
-function replayWelcome() {
-  sessionStorage.removeItem("aurel_welcome_seen");
-  document.getElementById("welcomeOverlay").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-}
-document.getElementById("brandLink").onclick = e => { e.preventDefault(); replayWelcome(); };
-initWelcome();
-</script>
+<script src="assets/home.js"></script>
+<script src="assets/bot.js"></script>
 </body>
 </html>

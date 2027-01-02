@@ -1,10 +1,33 @@
+/* simple protection against abuse (best effort, per server instance) */
+const hits = new Map();
+function tooMany(ip) {
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter(t => now - t < 60000);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > 6;
+}
+function sameSite(req) {
+  try { return new URL(req.headers.origin).host === req.headers.host; } catch (_) { return false; }
+}
+
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  if (!sameSite(req)) return res.status(403).json({ error: "Forbidden" });
+  const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  if (tooMany(ip)) return res.status(429).json({ error: "Too many requests. Please wait a minute." });
+
   try {
-    const { action = "create", amount, orderId, paymentID } = req.body || {};
+    const body = req.body || {};
+    const { action = "create", amount } = body;
+    const safe = (v, max) => typeof v === "string" && v.length <= max && /^[A-Za-z0-9_-]+$/.test(v) ? v : "";
+    const orderId = safe(body.orderId, 40);
+    const paymentID = safe(body.paymentID, 80);
 
     const baseUrl =
       process.env.BKASH_BASE_URL ||
@@ -35,7 +58,7 @@ export default async function handler(req, res) {
 
     const grantData = await grantRes.json();
     if (!grantData?.id_token) {
-      return res.status(502).json({ error: "Failed to get bKash token", details: grantData });
+      return res.status(502).json({ error: "Failed to get bKash token" });
     }
 
     const authHeaders = {
@@ -46,11 +69,11 @@ export default async function handler(req, res) {
 
     if (action === "create") {
       const numericAmount = Number(amount);
-      if (!numericAmount || numericAmount <= 0) {
+      if (!Number.isFinite(numericAmount) || numericAmount <= 0 || numericAmount > 100000) {
         return res.status(400).json({ error: "Valid amount is required" });
       }
 
-      const origin = req.headers.origin || `https://${req.headers.host}`;
+      const origin = `https://${req.headers.host}`;
       const createRes = await fetch(`${baseUrl}/tokenized/checkout/create`, {
         method: "POST",
         headers: authHeaders,
@@ -67,7 +90,7 @@ export default async function handler(req, res) {
 
       const createData = await createRes.json();
       if (!createData?.bkashURL) {
-        return res.status(502).json({ error: "Failed to create bKash payment", details: createData });
+        return res.status(502).json({ error: "Failed to create bKash payment" });
       }
 
       return res.status(200).json({
@@ -93,6 +116,7 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ error: "Unsupported action" });
   } catch (err) {
-    return res.status(500).json({ error: "Server error", details: err.message });
+    console.error("bkash", err.message);
+    return res.status(500).json({ error: "Server error" });
   }
 }

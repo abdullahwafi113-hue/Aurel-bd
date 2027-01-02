@@ -1,7 +1,7 @@
-/* Jewellery page: magazine style (cream + maroon), dulonto jhumka, product view */
+/* Jewellery page: magazine style (cream + maroon), swinging earrings, product view */
 const J = PRODUCTS.filter(p => p.cat === "jewellery");
 
-/* scroll korle section gulo bheshe ashe */
+/* sections fade in on scroll */
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { threshold: .12 });
 const reveal = root => root.querySelectorAll(".rv:not(.in)").forEach(el => seen.observe(el));
 
@@ -34,12 +34,12 @@ function openJ(id) {
     <div class="j-detail">
       <div class="j-zoom" id="jZoom"><img src="${p.img}" alt="${esc(p.name)}"></div>
       <div class="j-text">
-        <div class="j-kicker">${esc(p.kind)}${p.sample ? " • sample, demo chobi" : ""}</div>
+        <div class="j-kicker">${esc(p.kind)}${p.sample ? " • sample, demo photo" : ""}</div>
         <h2>${esc(p.name)}</h2>
         <div class="j-price big">${tk(p.price)}</div>
         <p>${esc(p.desc)} <br><span class="note">${esc(p.fabric)}</span></p>
         <div class="j-buy">
-          <div class="j-qty"><button data-q="-1" aria-label="Koman">−</button><b id="jQty">1</b><button data-q="1" aria-label="Baran">+</button></div>
+          <div class="j-qty"><button data-q="-1" aria-label="Decrease">−</button><b id="jQty">1</b><button data-q="1" aria-label="Increase">+</button></div>
           <button class="j-heart static" data-wishbtn="${p.id}" aria-label="Wishlist"><span data-wish="${p.id}">${wish.includes(p.id) ? "♥" : "♡"}</span></button>
         </div>
         <button class="j-btn block" data-jadd="${p.id}">Add to Cart • <span id="jSum">${tk(p.price)}</span></button>
@@ -47,7 +47,7 @@ function openJ(id) {
         <div class="paybox"><b>Payment</b>bKash Send Money: ${CONFIG.bkashNumber} (Ref: ${esc(CONFIG.bkashRef)}) • Cash on Delivery</div>
       </div>
     </div>
-    <div class="j-more"><h3>Aro dekhun</h3><div class="j-grid">${more.map(jCard).join("")}</div></div>`;
+    <div class="j-more"><h3>You may also like</h3><div class="j-grid">${more.map(jCard).join("")}</div></div>`;
   open("jView");
   $("jBody").parentElement.scrollTop = 0;
   reveal($("jBody"));
@@ -70,7 +70,7 @@ document.addEventListener("click", e => {
   if ((el = t("[data-jadd]"))) { for (let i = 0; i < qty; i++) addToCart(el.dataset.jadd); close($("jView")); return open("cartBox"); }
 });
 
-/* ---------- hero: jhumka dule (scroll ar mouse e) ---------- */
+/* ---------- hero: earrings swing with scroll and mouse ---------- */
 (() => {
   const ears = [...document.querySelectorAll(".j-swing")];
   if (!ears.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;

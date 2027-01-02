@@ -1,6 +1,6 @@
-/* welcome screen er original rong */
+/* original welcome screen colours */
 #welcomeOverlay{--gold:#C4962A;--gold-dark:#A57B1A;--ink:#171717;--muted:#6B655B}
-/* Welcome screen — apnar original code, hubohu */
+/* Welcome screen — original code, unchanged */
     /* Full-Screen Welcome Splash Overlay */
     .welcome-overlay {
       position: fixed; inset: 0; z-index: 999;

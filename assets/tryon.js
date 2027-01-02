@@ -1,11 +1,11 @@
 /* Aurel BD Virtual Try-On (live preview)
-   - MediaPipe Pose diye kandh, konui, kobji, komor khuje ber kore (shob kaj phone e hoy, chobi kothao jay na)
-   - kapor ke torso + duita hata te vag kore mesh warp kora hoy, tai hat nolle hatao nore */
+   - MediaPipe Pose finds shoulders, elbows, wrists and hips (all on the device; nothing is uploaded)
+   - the garment is split into torso and sleeves and mesh-warped, so sleeves follow the arms */
 const MP_VERSION = "0.10.14";
 const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`;
 const MP_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 
-/* kapor er chobi te point gulo (0..1). sh = kandh, hip = komor, arms = hata */
+/* points on each garment photo (0..1). sh = shoulders, hip = hips, arms = sleeves */
 const RIGS = {
   cream: { sh: [[.24,.17],[.80,.17]], hip: [[.28,.90],[.73,.90]], arms: [
     { side: 0, poly: [[0,.2],[.23,.12],[.25,.45],[.18,.86],[.13,.98],[0,.97]], bone: [[.22,.19],[.12,.55],[.06,.91]] },
@@ -64,7 +64,7 @@ function makeTexture(G, src) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
   return t;
 }
-/* chobi ke torso ar hata te vag */
+/* split the photo into torso and sleeves */
 function splitParts(img, rig) {
   const W = img.width, H = img.height;
   const path = (g, poly) => { g.beginPath(); poly.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x * W, y * H)); g.closePath(); };
@@ -99,10 +99,10 @@ function drawMesh(G, tex, box, map, light) {
   gl.drawArrays(gl.TRIANGLES, 0, pos.length / 2);
 }
 
-/* ---------- body -> kapor ---------- */
+/* ---------- body -> garment ---------- */
 function bodyFromLandmarks(lm, W, H, mirror) {
   const P = i => [(mirror ? 1 - lm[i].x : lm[i].x) * W, lm[i].y * H];
-  const pair = (a, b) => P(a)[0] <= P(b)[0] ? [a, b] : [b, a]; // screen e bam dike je
+  const pair = (a, b) => P(a)[0] <= P(b)[0] ? [a, b] : [b, a]; // whichever is on the left of the screen
   const [sl, sr] = pair(11, 12);
   const same = (idx, ref) => ref === 11 ? idx : idx + 1;
   const sees = i => (lm[i].visibility ?? 1) > .35;
@@ -182,40 +182,44 @@ function compose() {
   g.clearRect(0, 0, W, H);
   if (TR.mode === "camera" && TR.video.readyState >= 2) { g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(TR.video, 0, 0, W, H); g.restore(); }
   else if (TR.photo) g.drawImage(TR.photo, 0, 0, W, H);
-  else { g.fillStyle = "#2a2926"; g.fillRect(0, 0, W, H); }
+  else { g.fillStyle = "#1d1c1a"; g.fillRect(0, 0, W, H); }
   if (!TR.tex || !(TR.photo || TR.mode === "camera")) return;
+  if (TR.mode === "camera" && TR.det && !TR.body) return; // wait until a person is in view
   const cloth = drawGarment(TR.body || manualBody(W, H));
   g.save(); g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = W * .012; g.shadowOffsetY = W * .006; g.drawImage(cloth, 0, 0); g.restore();
 }
-const status = m => { const el = document.getElementById("tryStatus"); if (el) el.textContent = m; };
+const status = m => { const el = document.getElementById("tryStatus"); if (el && el.textContent !== m) el.textContent = m; };
+const guide = show => { const el = document.getElementById("tryGuide"); if (el) el.hidden = !show; };
 
 async function startCamera() {
-  stopCamera(); TR.mode = "camera"; TR.photo = null; TR.body = null;
-  const mine = TR;
-  if (!navigator.mediaDevices?.getUserMedia) return status("Ei browser e camera cholbe na. Chobi upload korun.");
-  status("Camera chalu hocche…");
+  stopCamera(); TR.mode = "camera"; TR.photo = null; TR.body = null; TR.det = null;
+  const mine = TR, run = ++TR.run;
+  const stale = () => TR !== mine || TR.run !== run;
+  if (!navigator.mediaDevices?.getUserMedia) return status("This browser cannot open the camera. Please upload a photo.");
+  status("Starting the camera…"); guide(true);
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 1280 } }, audio: false });
-    if (TR !== mine) return stream.getTracks().forEach(t => t.stop());
+    if (stale()) return stream.getTracks().forEach(t => t.stop());
     TR.stream = stream; TR.video.srcObject = stream; await TR.video.play();
-  } catch (_) { return status("Camera permission paoa jay ni. Allow din, ba chobi upload korun."); }
+  } catch (_) { if (stale()) return; guide(false); return status("Camera access was not given. Allow it, or upload a photo instead."); }
+  if (stale()) return;
   TR.canvas.width = TR.video.videoWidth || 720; TR.canvas.height = TR.video.videoHeight || 960;
-  status("Body detector load hocche…");
+  status("Loading the body detector…");
   let det = null;
-  try { det = await getLandmarker("VIDEO"); } catch (_) { status("Body detector load hoy ni. Kapor tene boshan."); }
-  if (TR !== mine) return;
-  let last = -1;
+  try { det = await getLandmarker("VIDEO"); } catch (_) {}
+  if (stale()) return;
+  TR.det = det;
+  if (!det) { guide(false); status("The body detector did not load. Drag the garment into place."); }
+  let last = -1, missed = 0;
   const loop = () => {
-    if (TR !== mine || TR.mode !== "camera") return;
+    if (stale() || TR.mode !== "camera") return;
     if (det && TR.video.currentTime !== last && TR.video.videoWidth) {
       last = TR.video.currentTime;
       try {
         const lm = det.detectForVideo(TR.video, performance.now()).landmarks?.[0];
-        if (lm) {
-          const b = bodyFromLandmarks(lm, TR.canvas.width, TR.canvas.height, true);
-          if (b.ok) { TR.body = smooth(TR.body, b); status("Komor porjonto dekha gele aro bhalo boshbe."); }
-          else status("Duita kandh jeno dekha jay, ektu pichiye daraan.");
-        } else status("Camera r shamne shoja daraan.");
+        const b = lm && bodyFromLandmarks(lm, TR.canvas.width, TR.canvas.height, true);
+        if (b && b.ok) { missed = 0; TR.body = smooth(TR.body, b); guide(false); status("Looking good. Show down to your waist for a better fit."); }
+        else if (++missed > 12) { TR.body = null; guide(true); status(lm ? "Step back so both shoulders are visible." : "Stand facing the camera."); }
       } catch (_) {}
     }
     compose(); TR.raf = requestAnimationFrame(loop);
@@ -224,27 +228,32 @@ async function startCamera() {
 }
 function stopCamera() {
   if (!TR) return;
+  TR.run++;
   cancelAnimationFrame(TR.raf);
   TR.stream?.getTracks().forEach(t => t.stop()); TR.stream = null;
 }
 async function usePhoto(file) {
   if (!file) return;
-  stopCamera(); TR.mode = "photo"; const mine = TR;
+  if (!/^image\//.test(file.type) || file.size > 15 * 1024 * 1024) return status("Please choose a photo under 15 MB.");
+  stopCamera(); TR.mode = "photo"; TR.det = null; guide(false);
+  const mine = TR, run = TR.run;
+  const stale = () => TR !== mine || TR.run !== run;
   const url = URL.createObjectURL(file), img = new Image();
   try { await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; }); }
-  catch (_) { return status("Ei chobi khola gelo na. JPG/PNG din."); }
-  if (TR !== mine) return;
+  catch (_) { return status("That photo could not be opened. Use a JPG or PNG."); }
+  finally { URL.revokeObjectURL(url); }
+  if (stale()) return;
   const k = Math.min(1, 1280 / Math.max(img.width, img.height));
   TR.canvas.width = Math.round(img.width * k); TR.canvas.height = Math.round(img.height * k);
   TR.photo = img; TR.body = null; compose();
-  status("Body khuja hocche…");
+  status("Finding your body…");
   try {
     const det = await getLandmarker("IMAGE");
-    if (TR !== mine) return;
+    if (stale()) return;
     const lm = det.detect(img).landmarks?.[0];
     if (lm) { const b = bodyFromLandmarks(lm, TR.canvas.width, TR.canvas.height, false); if (b.ok) TR.body = b; }
-    status(TR.body ? "Boshe gese. Dorkar hole slider diye thik korun." : "Body pai ni. Kapor tene ar slider diye boshan.");
-  } catch (_) { status("Body detector load hoy ni. Kapor tene ar slider diye boshan."); }
+    status(TR.body ? "Fitted. Use the sliders to fine-tune." : "No body found. Drag the garment and use the sliders.");
+  } catch (_) { if (!stale()) status("The body detector did not load. Drag the garment and use the sliders."); }
   compose();
 }
 function chestScale() {
@@ -252,45 +261,96 @@ function chestScale() {
   const mid = chart.rows[keys[Math.min(1, keys.length - 1)]][0];
   return 1 + (chart.rows[size][0] / mid - 1) * .7;
 }
+/* show a different garment without restarting the camera */
+async function setGarment(p) {
+  const mine = TR;
+  TR.p = p;
+  document.getElementById("tryName").textContent = label(p);
+  document.getElementById("tryPrice").textContent = tk(p.price);
+  document.getElementById("tryAdd").dataset.add = p.id;
+  document.getElementById("trySizes").innerHTML = p.sizes.map(s => `<button class="size ${s === sizeOf(p) ? "active" : ""}" data-size="${esc(s)}" data-for="${esc(p.id)}">${esc(s)}</button>`).join("");
+  document.querySelectorAll("[data-garment]").forEach(b => {
+    const on = b.dataset.garment === p.id;
+    b.classList.toggle("active", on);
+    if (on) b.parentElement.scrollLeft = b.offsetLeft - b.parentElement.clientWidth / 2 + b.clientWidth / 2;
+  });
+  try {
+    const img = await loadImage(`images/t-${p.id}.webp`);
+    if (TR !== mine || TR.p !== p) return;
+    const rig = RIGS[p.tryon], parts = splitParts(img, rig), gl = TR.G.gl;
+    if (TR.tex) [TR.tex.torso, ...TR.tex.arms.map(a => a.tex)].forEach(x => gl.deleteTexture(x));
+    TR.img = img; TR.rig = rig; TR.sizeScale = chestScale();
+    TR.tex = { torso: makeTexture(TR.G, parts.torso), arms: parts.arms.map(a => ({ tex: makeTexture(TR.G, a.c), a: a.a, box: a.box })) };
+    compose();
+  } catch (_) { if (TR === mine) status("The garment image did not load. Please refresh the page."); }
+}
+document.addEventListener("aurel:size", () => { if (TR && TR.tex) { TR.sizeScale = chestScale(); compose(); } });
+
+function miniTryOn(on) {
+  const box = document.getElementById("tryBox");
+  box.classList.toggle("mini", on);
+  if (on) document.querySelectorAll(".overlay.open").forEach(o => { if (o !== box) o.classList.remove("open"); });
+  document.body.style.overflow = on ? "" : "hidden";
+}
+
 async function openTryOn(p) {
-  const rig = RIGS[p.tryon]; if (!rig) return;
-  closeTryOn();
-  if (!document.getElementById("tryBox")) {
-    document.body.insertAdjacentHTML("beforeend", `<div class="overlay center" id="tryBox"><div class="modal tryon" style="max-width:560px"><button class="x" id="tryX">×</button><div id="tryBody"></div></div></div>`);
+  if (!p || !RIGS[p.tryon]) return;
+  const box0 = document.getElementById("tryBox");
+  if (TR && box0?.classList.contains("open")) { // already running: just change the garment
+    document.querySelectorAll(".overlay.open").forEach(o => { if (o !== box0) o.classList.remove("open"); });
+    if (!box0.classList.contains("mini")) document.body.style.overflow = "hidden";
+    return setGarment(p);
+  }
+  if (!box0) {
+    document.body.insertAdjacentHTML("beforeend", `<div class="overlay center" id="tryBox"><div class="modal tryon" role="dialog" aria-label="Virtual try-on"><div id="tryBody"></div></div></div>`);
     document.getElementById("tryBox").addEventListener("click", e => { if (e.target.id === "tryBox") closeTryOn(); });
   }
+  const list = PRODUCTS.filter(x => x.tryon);
   document.getElementById("tryBody").innerHTML = `
-    <h3>Virtual Try-On</h3><div class="note">${esc(label(p))} • Size <b>${esc(sizeOf(p))}</b></div>
-    <canvas id="tryCanvas" width="720" height="960"></canvas>
-    <div class="note" id="tryStatus" role="status">Camera chalu korun, ba nijer shoja daraano chobi din.</div>
-    <div class="row"><button class="btn" id="tryCam">📷 Camera</button><label class="btn ghost">🖼 Chobi upload<input type="file" accept="image/*" id="tryFile" hidden></label><button class="btn ghost" id="trySave">⬇ Save</button></div>
-    <div class="sliders">
-      <span>Boro/choto</span><input type="range" id="fitSize" min="0.7" max="1.4" step="0.01" value="1">
-      <span>Chowra</span><input type="range" id="fitWidth" min="0.8" max="1.25" step="0.01" value="1">
-      <span>Upor/niche</span><input type="range" id="fitY" min="-0.5" max="0.5" step="0.01" value="0">
-    </div>
-    <div class="note">Eta ekta approximate preview, ashol fitting size chart dekhe nin. Apnar camera/chobi ei phone er baire jay na.</div>`;
-  document.getElementById("tryBox").classList.add("open"); document.body.style.overflow = "hidden";
+    <div class="try-head"><h3>✦ Virtual Try-On</h3><div><button class="x" id="tryMini" aria-label="Minimise">−</button><button class="x" id="tryX" aria-label="Close">×</button></div></div>
+    <div class="try-main">
+      <div class="try-stage">
+        <canvas id="tryCanvas" width="720" height="960"></canvas>
+        <div class="try-guide" id="tryGuide" hidden>
+          <svg viewBox="0 0 200 260" aria-hidden="true"><circle cx="100" cy="66" r="42"/><path d="M22 258v-70c0-36 30-58 58-62v-12h40v12c28 4 58 26 58 62v70"/></svg>
+          <b>Step back</b><span>Keep your head and shoulders in view</span>
+        </div>
+        <button class="try-open" id="tryExpand">⤢ Expand</button>
+      </div>
+      <div class="try-side">
+        <div class="try-title"><b id="tryName"></b><span id="tryPrice"></span></div>
+        <div class="note" id="tryStatus" role="status">Starting…</div>
+        <div class="try-strip" aria-label="Choose a garment">${list.map(x => `<button data-garment="${esc(x.id)}" aria-label="${esc(label(x))}"><img src="${x.img}" alt="" loading="lazy"></button>`).join("")}</div>
+        <div class="row" id="trySizes"></div>
+        <div class="row"><button class="btn" id="tryAdd" data-add="">Add to Cart</button></div>
+        <div class="row"><button class="btn ghost" id="tryCam">📷 Camera</button><label class="btn ghost">🖼 Upload photo<input type="file" accept="image/*" id="tryFile" hidden></label><button class="btn ghost" id="trySave">⬇ Save</button></div>
+        <div class="sliders">
+          <span>Size</span><input type="range" id="fitSize" min="0.7" max="1.4" step="0.01" value="1" aria-label="Size">
+          <span>Width</span><input type="range" id="fitWidth" min="0.8" max="1.25" step="0.01" value="1" aria-label="Width">
+          <span>Up / down</span><input type="range" id="fitY" min="-0.5" max="0.5" step="0.01" value="0" aria-label="Up or down">
+        </div>
+        <div class="note">🔒 Your camera and photo stay on this device. This is an approximate preview; check the size chart for the real fit.</div>
+      </div>
+    </div>`;
+  const box = document.getElementById("tryBox");
+  box.classList.remove("mini"); box.classList.add("open"); document.body.style.overflow = "hidden";
   const canvas = document.getElementById("tryCanvas"), video = document.createElement("video");
   video.muted = true; video.playsInline = true;
+  document.getElementById("tryX").onclick = closeTryOn;
+  document.getElementById("tryMini").onclick = () => miniTryOn(true);
+  document.getElementById("tryExpand").onclick = () => miniTryOn(false);
   const G = makeGL();
-  TR = { p, rig, canvas, ctx: canvas.getContext("2d"), video, G, fit: { size: 1, width: 1, x: 0, y: 0 }, sizeScale: 1, light: 1, mode: "none" };
+  TR = { p, rig: RIGS[p.tryon], canvas, ctx: canvas.getContext("2d"), video, G, fit: { size: 1, width: 1, x: 0, y: 0 }, sizeScale: 1, light: 1, mode: "none", run: 0 };
   const mine = TR;
-  TR.sizeScale = chestScale();
   compose();
-  if (!G) return status("Ei device e try-on support kore na.");
-  try {
-    TR.img = await loadImage(`images/t-${p.id}.webp`);
-    if (TR !== mine) return;
-    const parts = splitParts(TR.img, rig);
-    TR.tex = { torso: makeTexture(G, parts.torso), arms: parts.arms.map(a => ({ tex: makeTexture(G, a.c), a: a.a, box: a.box })) };
-  } catch (_) { return status("Kapor er chobi load hoy ni. Website ta server (Vercel) theke kholun."); }
+  if (!G) return status("This device does not support try-on.");
   document.getElementById("tryCam").onclick = startCamera;
-  document.getElementById("tryFile").onchange = e => usePhoto(e.target.files[0]);
+  document.getElementById("tryFile").onchange = e => { usePhoto(e.target.files[0]); e.target.value = ""; };
+  box.querySelectorAll("[data-garment]").forEach(b => b.onclick = () => setGarment(byId(b.dataset.garment)));
   for (const [id, key] of [["fitSize", "size"], ["fitWidth", "width"], ["fitY", "y"]])
     document.getElementById(id).oninput = e => { TR.fit[key] = +e.target.value; compose(); };
   let drag = null;
-  canvas.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, fx: TR.fit.x, fy: TR.fit.y }; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointerdown = e => { if (box.classList.contains("mini")) return; drag = { x: e.clientX, y: e.clientY, fx: TR.fit.x, fy: TR.fit.y }; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = e => {
     if (!drag) return;
     const k = canvas.width / canvas.getBoundingClientRect().width;
@@ -300,16 +360,17 @@ async function openTryOn(p) {
   };
   canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
   document.getElementById("trySave").onclick = () => {
-    if (!TR.photo && TR.mode !== "camera") return status("Age camera ba chobi din.");
-    canvas.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "aurel-try-on.jpg"; a.click(); }, "image/jpeg", .92);
+    if (!TR.photo && TR.mode !== "camera") return status("Turn on the camera or upload a photo first.");
+    canvas.toBlob(b => { const a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = "aurel-try-on.jpg"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }, "image/jpeg", .92);
   };
-  document.getElementById("tryX").onclick = closeTryOn;
+  await setGarment(p);
+  if (TR === mine && TR.mode === "none") startCamera();
 }
 function closeTryOn() {
   const box = document.getElementById("tryBox");
   stopCamera();
   TR?.G?.gl.getExtension("WEBGL_lose_context")?.loseContext();
   TR = null;
-  if (box) { box.classList.remove("open"); if (!document.querySelector(".overlay.open")) document.body.style.overflow = ""; }
+  if (box) { box.classList.remove("open", "mini"); if (!blocking()) document.body.style.overflow = ""; }
 }
 window.addEventListener("pagehide", stopCamera);

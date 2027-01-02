@@ -6,10 +6,12 @@ const byId = id => PRODUCTS.find(p => p.id === id);
 function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; } }
 function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} }
 
-let cart = read("aurel_cart", []).filter(c => byId(c.id));
-let wish = read("aurel_wish", []).filter(byId);
-let orders = read("aurel_orders", []);
-let coupon = read("aurel_coupon", "");
+/* saved data can be edited by anyone on their own device, so check its shape */
+const list = key => { const v = read(key, []); return Array.isArray(v) ? v : []; };
+let cart = list("aurel_cart").filter(c => c && byId(c.id) && typeof c.variant === "string" && Number.isInteger(c.qty) && c.qty > 0 && c.qty <= 99);
+let wish = list("aurel_wish").filter(byId);
+let orders = list("aurel_orders").filter(o => o && typeof o.id === "string");
+let coupon = read("aurel_coupon", "") === "AUREL10" ? "AUREL10" : "";
 const picked = {};
 const sizeOf = p => picked[p.id] || p.sizes[Math.min(1, p.sizes.length - 1)];
 
@@ -19,6 +21,7 @@ function buildChrome() {
   const nav = [["clothing","Clothing"],["bags","Bags"],["jewellery","Jewellery"],["electronics","Electronics"],["home-living","Home Living"]]
     .map(([k, n]) => `<a href="${k}.html" class="${page === k ? "active" : ""}">${n}</a>`).join("");
   document.body.insertAdjacentHTML("afterbegin", `
+  <div class="fb-bar"><span>New arrivals and offers:</span><a href="${CONFIG.fbPageUrl}" target="_blank" rel="noopener noreferrer">Our Facebook Page →</a></div>
   <header class="site-head"><div class="head-row">
     <a class="brand" href="index.html" id="brandLink"><i>AB</i><b>AUREL BD</b></a>
     <nav class="nav">${nav}</nav>
@@ -32,12 +35,13 @@ function buildChrome() {
   document.body.insertAdjacentHTML("beforeend", `
   <footer>
     <div><h4>Aurel BD</h4><p>Bashabo, Dhaka • Shop Smart. Live Better.</p></div>
-    <div><h4>Delivery & return</h4><p>৳1,000+ order e free delivery. Noile Dhaka ৳60, baire ৳120.<br>7-day return policy.</p></div>
+    <div><h4>Delivery & return</h4><p>Free delivery over ৳1,000. Otherwise ৳60 in Dhaka, ৳120 outside.<br>7-day return policy.</p></div>
     <div><h4>Payment</h4><p>bKash: <strong>${CONFIG.bkashNumber}</strong> (Ref: ${esc(CONFIG.bkashRef)})<br>Cash on Delivery</p></div>
     <div><h4>Contact</h4>
-      <a href="${CONFIG.fbPageUrl}" target="_blank" rel="noopener">Facebook Page</a>
-      <a href="https://m.me/${CONFIG.fbUsername}" target="_blank" rel="noopener">Messenger</a>
-      <a href="#" data-act="orders">Amar Orders</a></div>
+      <a href="${CONFIG.fbPageUrl}" target="_blank" rel="noopener noreferrer">Our Facebook Page</a>
+      <a href="https://m.me/${CONFIG.fbUsername}" target="_blank" rel="noopener noreferrer">Messenger</a>
+      <a href="https://m.me/${CONFIG.fbUsername}" target="_blank" rel="noopener noreferrer">Need help? Click here</a>
+      <a href="#" data-act="orders">My Orders</a></div>
   </footer>
   <div class="strip">Curated essentials • All in one place • Dhaka, BD</div>
 
@@ -50,11 +54,12 @@ function buildChrome() {
     <div class="drawer-head"><h3>Shopping Cart</h3><button class="x" data-close>×</button></div>
     <div id="cartList"></div>
     <div class="form">
-      <div class="coupon"><input id="couponInput" placeholder="Coupon code (AUREL10)"><button class="btn dark" data-act="coupon" style="margin-bottom:7px">Apply</button></div>
+      <div class="coupon"><input id="couponInput" placeholder="Coupon code (AUREL10)" maxlength="20"><button class="btn dark" data-act="coupon" style="margin-bottom:7px">Apply</button></div>
       <div id="couponStatus" class="msg"></div>
-      <input id="cName" placeholder="Full Name *" autocomplete="name">
-      <input id="cPhone" placeholder="Phone (01XXXXXXXXX) *" inputmode="tel" autocomplete="tel">
-      <textarea id="cAddr" rows="2" placeholder="Full Delivery Address *"></textarea>
+      <input id="cName" placeholder="Full Name *" autocomplete="name" maxlength="60">
+      <input id="cPhone" placeholder="Phone (01XXXXXXXXX) *" inputmode="tel" autocomplete="tel" maxlength="17">
+      <textarea id="cAddr" rows="2" placeholder="Full Delivery Address *" maxlength="300"></textarea>
+      <input id="cCompany" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <select id="cArea"><option value="60">Inside Dhaka (৳60)</option><option value="120">Outside Dhaka (৳120)</option></select>
       <label class="choice"><input type="radio" name="pay" value="bkash" checked> bKash Send Money (TrxID)</label>
       <label class="choice"><input type="radio" name="pay" value="messenger"> bKash via FB Messenger</label>
@@ -62,8 +67,8 @@ function buildChrome() {
       <div class="bkash-panel" id="bkashFields">
         <p style="margin-bottom:6px">Send Money: <strong>${CONFIG.bkashNumber}</strong> (Ref: ${esc(CONFIG.bkashRef)})
         <button class="btn bkash" data-act="copy" style="padding:3px 10px">Copy</button></p>
-        <input id="cSender" placeholder="Sender bKash Number *" inputmode="tel">
-        <input id="cTrx" placeholder="Transaction ID (TrxID) *">
+        <input id="cSender" placeholder="Sender bKash Number *" inputmode="tel" maxlength="17">
+        <input id="cTrx" placeholder="Transaction ID (TrxID) *" maxlength="20" autocomplete="off">
       </div>
       <div class="sum">
         <div><span>Subtotal</span><span id="sumSub"></span></div>
@@ -77,8 +82,8 @@ function buildChrome() {
   </div></div>
 
   <div class="overlay center" id="accountBox"><div class="modal small"><button class="x" data-close>×</button>
-    <h2>Aurel BD Account</h2><p class="note">Ei device e naam save thakbe, checkout druto hobe.</p>
-    <div class="form" style="margin-top:12px"><input id="aName" placeholder="Full Name *"><input id="aEmail" type="email" placeholder="Email *">
+    <h2>Aurel BD Account</h2><p class="note">Your name is saved on this device to make checkout faster.</p>
+    <div class="form" style="margin-top:12px"><input id="aName" placeholder="Full Name *" maxlength="60"><input id="aEmail" type="email" placeholder="Email *" maxlength="80">
     <button class="btn dark block" data-act="saveAccount">Save</button></div>
   </div></div>
   <div id="toast" role="status"></div>`);
@@ -89,9 +94,10 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2300);
 }
 const open = id => { $(id).classList.add("open"); document.body.style.overflow = "hidden"; };
+const blocking = () => document.querySelector(".overlay.open:not(.mini)"); // the minimised try-on does not lock the page
 function close(el) {
   el.classList.remove("open");
-  if (!document.querySelector(".overlay.open")) document.body.style.overflow = "";
+  if (!blocking()) document.body.style.overflow = "";
 }
 
 /* ---------- cart & wishlist ---------- */
@@ -99,15 +105,15 @@ function addToCart(id, size) {
   const p = byId(id); if (!p) return;
   const variant = size || sizeOf(p);
   const found = cart.find(c => c.id === id && c.variant === variant);
-  if (found) found.qty++; else cart.push({ id, variant, qty: 1 });
+  if (found) found.qty = Math.min(99, found.qty + 1); else cart.push({ id, variant, qty: 1 });
   write("aurel_cart", cart); renderCart();
-  toast(`${p.name} cart e add holo`);
+  toast(`${p.name} added to cart`);
 }
 function toggleWish(id) {
   wish = wish.includes(id) ? wish.filter(x => x !== id) : [...wish, id];
   write("aurel_wish", wish); renderWish();
   document.querySelectorAll(`[data-wish="${id}"]`).forEach(b => b.textContent = wish.includes(id) ? "♥" : "♡");
-  toast(wish.includes(id) ? "Wishlist e save holo" : "Wishlist theke shorano holo");
+  toast(wish.includes(id) ? "Saved to wishlist" : "Removed from wishlist");
 }
 const label = p => p.color ? `${p.name} (${p.color})` : p.name;
 function summary() {
@@ -123,7 +129,7 @@ function renderCart() {
     const p = byId(c.id);
     return `<div class="item"><img src="${p.img}" alt=""><div class="grow"><strong>${esc(label(p))}</strong><div class="note">${esc(c.variant)} • ${tk(p.price)}${p.sample ? " • sample" : ""}</div></div>
       <button class="qty" data-qty="${i}" data-d="-1">−</button><strong>${c.qty}</strong><button class="qty" data-qty="${i}" data-d="1">+</button></div>`;
-  }).join("") : `<p class="note" style="margin:12px 0">Cart khali.</p>`;
+  }).join("") : `<p class="note" style="margin:12px 0">Your cart is empty.</p>`;
   const s = summary();
   $("sumSub").textContent = tk(s.subtotal); $("sumDisc").textContent = "-" + tk(s.discount);
   $("sumDel").textContent = tk(s.delivery); $("sumTotal").textContent = tk(s.total);
@@ -134,27 +140,27 @@ function renderWish() {
     const p = byId(id);
     return `<div class="item"><img src="${p.img}" alt=""><div class="grow"><strong>${esc(label(p))}</strong><div>${tk(p.price)}</div></div>
       <button class="btn ghost" data-open="${id}">View</button></div>`;
-  }).join("") : `<p class="note">Kichu save kora nai.</p>`;
+  }).join("") : `<p class="note">Nothing saved yet.</p>`;
 }
 function renderOrders() {
   $("ordersList").innerHTML = orders.length ? orders.map(o =>
     `<div class="item"><div class="grow"><strong>${esc(o.id)}</strong> • ${tk(o.total)}<div class="note">${esc(o.date || "")} • ${esc(o.status)}</div></div></div>`).join("")
-    : `<p class="note">Kono order nai.</p>`;
+    : `<p class="note">No orders yet.</p>`;
 }
 function applyCoupon() {
   const code = $("couponInput").value.trim().toUpperCase();
   coupon = code === "AUREL10" ? code : "";
   write("aurel_coupon", coupon);
-  $("couponStatus").textContent = coupon ? "AUREL10 applied: 10% off." : code ? "Coupon code thik na." : "";
+  $("couponStatus").textContent = coupon ? "AUREL10 applied: 10% off." : code ? "That coupon code is not valid." : "";
   renderCart();
 }
 
 /* ---------- order ---------- */
 const itemsText = () => cart.map(c => `${label(byId(c.id))} [${c.variant}] × ${c.qty} (৳${byId(c.id).price * c.qty})`).join(", ");
 function messenger() {
-  const msg = `Assalamu Alaikum (${CONFIG.fbPageName}), ` + (cart.length
-    ? `ami order korte chai:\n${itemsText()}\nTotal: ৳${summary().total}\n`
-    : "amar ekta proshno ache.\n") + `bKash: ${CONFIG.bkashNumber} (Ref: ${CONFIG.bkashRef})`;
+  const msg = `Hello ${CONFIG.fbPageName}, ` + (cart.length
+    ? `I would like to order:\n${itemsText()}\nTotal: ৳${summary().total}\n`
+    : "I have a question.\n") + `bKash: ${CONFIG.bkashNumber} (Ref: ${CONFIG.bkashRef})`;
   navigator.clipboard?.writeText(msg).catch(() => {});
   window.open(`https://m.me/${CONFIG.fbUsername}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
 }
@@ -164,20 +170,25 @@ async function placeOrder() {
   const out = $("checkoutMsg"), fail = m => { out.className = "msg err"; out.textContent = m; };
   if (method === "messenger") return messenger();
   if (sending) return;
-  if (!cart.length) return fail("Cart khali.");
+  if ($("cCompany").value) return; // hidden field that only bots fill in
+  const wait = 30 - Math.floor((Date.now() - read("aurel_last_order", 0)) / 1000);
+  if (wait > 0 && wait <= 30) return fail(`Please wait ${wait} seconds before sending another order.`);
+  if (!cart.length) return fail("Your cart is empty.");
   if (CONFIG.blockSampleOrders && cart.some(c => byId(c.id).sample))
-    return fail("Eta demo (sample) product, tai ekhon order/taka neya bondho. Jante Messenger option ti use korun.");
+    return fail("These are demo products, so payment is switched off. Please use the Messenger option to ask us.");
   const v = id => $(id).value.trim();
   const name = v("cName"), phone = v("cPhone"), addr = v("cAddr"), sender = v("cSender"), trx = v("cTrx");
-  if (!name || !phone || !addr) return fail("Naam, phone ar address din.");
-  if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) return fail("Phone number thik koren (01XXXXXXXXX).");
-  if (method === "bkash" && (!sender || !trx)) return fail("Sender bKash number ar TrxID din.");
+  if (!name || !phone || !addr) return fail("Please enter your name, phone number and address.");
+  if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) return fail("Please enter a valid phone number (01XXXXXXXXX).");
+  if (method === "bkash" && (!sender || !trx)) return fail("Please enter the sender bKash number and TrxID.");
+  if (method === "bkash" && !/^(\+?88)?01[3-9]\d{8}$/.test(sender.replace(/[\s-]/g, ""))) return fail("Please enter a valid sender bKash number.");
+  if (method === "bkash" && !/^[A-Za-z0-9]{6,20}$/.test(trx)) return fail("A TrxID has only letters and numbers. Please check it.");
   const s = summary(), id = "AB-" + Math.floor(100000 + Math.random() * 900000);
-  const status = method === "cod" ? "Cash on Delivery — confirm baki" : "bKash verification baki";
+  const status = method === "cod" ? "Cash on Delivery — awaiting confirmation" : "bKash payment awaiting verification";
   const body = `Order ${id} (${CONFIG.fbPageName}) — ${status}\nCustomer: ${name} (${phone})\nAddress: ${addr}\n` +
     `Method: ${method} | Sender: ${sender || "N/A"} | TrxID: ${trx || "N/A"}\nCoupon: ${coupon || "None"} (-৳${s.discount})\n` +
     `Items: ${itemsText()}\nSubtotal: ৳${s.subtotal} | Delivery: ৳${s.delivery} | Total: ৳${s.total}`;
-  sending = true; $("placeBtn").disabled = true; out.className = "msg"; out.textContent = "Order pathano hocche…";
+  sending = true; $("placeBtn").disabled = true; out.className = "msg"; out.textContent = "Sending your order…";
   let ok = false;
   try {
     const res = await fetch("https://api.web3forms.com/submit", {
@@ -187,12 +198,13 @@ async function placeOrder() {
     ok = Boolean((await res.json()).success);
   } catch (_) {}
   sending = false; $("placeBtn").disabled = false;
-  if (!ok) return fail("Order pathano jay ni. Internet check kore abar chesta korun, ba Messenger e order din.");
+  if (!ok) return fail("The order could not be sent. Check your connection and try again, or order on Messenger.");
+  write("aurel_last_order", Date.now());
   orders.unshift({ id, date: new Date().toLocaleString(), total: s.total, status });
   write("aurel_orders", orders);
   cart = []; coupon = ""; write("aurel_cart", cart); write("aurel_coupon", ""); $("couponInput").value = ""; $("couponStatus").textContent = "";
   renderCart(); renderOrders();
-  out.className = "msg"; out.textContent = `Order ${id} peyechi. ${status}.`;
+  out.className = "msg"; out.textContent = `We received order ${id}. ${status}.`;
 }
 
 /* ---------- product details + 360° ---------- */
@@ -203,22 +215,22 @@ function openDetail(id) {
   $("detailBody").innerHTML = `
     <div class="viewer ${p.spin ? "spin" : ""}" id="viewer">
       <img src="${p.img}" alt="${esc(label(p))}" id="viewImg" class="${cloth ? "cut" : ""}">
-      ${p.spin ? `<div class="spin-bar">360° <input type="range" id="spinRange" min="0" max="${p.spin.length - 1}" value="0" aria-label="Ghurano"><span>Tene ghuran</span></div>` : ""}
+      ${p.spin ? `<div class="spin-bar">360° <input type="range" id="spinRange" min="0" max="${p.spin.length - 1}" value="0" aria-label="Rotate"><span>Drag to turn</span></div>` : ""}
     </div>
     <div class="body">
-      ${p.sample ? `<div><span class="tag">Sample product • demo chobi</span></div>` : ""}
+      ${p.sample ? `<div><span class="tag">Sample product • demo photo</span></div>` : ""}
       <h2>${esc(p.name)}</h2>
       <div class="note">${p.color ? esc(p.color) + " • " : ""}${esc(p.fabric)}</div>
       <div style="font-weight:800;font-size:1.35rem">${tk(p.price)}</div>
       <p style="font-size:.86rem;color:var(--muted)">${esc(p.desc)}</p>
       ${swatches}
       ${p.sizes.length > 1 || cloth ? `<div class="row">${p.sizes.map(s => `<button class="size ${s === size ? "active" : ""}" data-size="${s}" data-for="${id}">${s}</button>`).join("")}</div>` : ""}
-      ${chart ? `<table><tr>${chart.cols.map(c => `<th>${c}</th>`).join("")}</tr>${Object.entries(chart.rows).map(([k, r]) => `<tr data-row="${k}" class="${k === size ? "on" : ""}"><td>${k}</td>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table><div class="note">Maap inch e (namuna chart).</div>` : ""}
+      ${chart ? `<table><tr>${chart.cols.map(c => `<th>${c}</th>`).join("")}</tr>${Object.entries(chart.rows).map(([k, r]) => `<tr data-row="${k}" class="${k === size ? "on" : ""}"><td>${k}</td>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table><div class="note">Measurements in inches (sample chart).</div>` : ""}
       <button class="btn block" data-add="${id}">Add to Cart</button>
-      <button class="btn ghost block" data-buy="${id}">Ekhoni Order</button>
-      ${p.tryon ? `<button class="btn dark block" data-try="${id}">📷 Virtual Try-On</button>` : ""}
+      <button class="btn ghost block" data-buy="${id}">Order Now</button>
+      ${p.tryon ? `<button class="btn dark block" data-try="${id}">✦ Virtual Try-On</button>` : ""}
       <button class="btn ghost block" data-wishbtn="${id}">Wishlist <span data-wish="${id}">${wish.includes(id) ? "♥" : "♡"}</span></button>
-      <div class="paybox"><b>Payment</b>bKash Send Money: ${CONFIG.bkashNumber} (Ref: ${esc(CONFIG.bkashRef)})<br>Cash on Delivery • Messenger order<br>Delivery: Dhaka ৳60, baire ৳120 (৳1,000+ free)</div>
+      <div class="paybox"><b>Payment</b>bKash Send Money: ${CONFIG.bkashNumber} (Ref: ${esc(CONFIG.bkashRef)})<br>Cash on Delivery • Messenger order<br>Delivery: Dhaka ৳60, outside ৳120 (free over ৳1,000)</div>
     </div>`;
   close($("wishBox"));
   open("detail");
@@ -234,7 +246,7 @@ function bindSpin(p) {
   v.onpointerdown = e => { if (e.target === range) return; touched = true; start = { x: e.clientX, f: frame }; try { v.setPointerCapture(e.pointerId); } catch (_) {} };
   v.onpointermove = e => { if (start) show(start.f - Math.round((e.clientX - start.x) / 34)); };
   v.onpointerup = v.onpointercancel = () => { start = null; };
-  // prothome nijei ek pak ghurbe
+  // turn once on its own at first
   let k = 0;
   const auto = setInterval(() => { if (touched || !img.isConnected || k++ >= n) return clearInterval(auto); show(frame + 1); }, 230);
 }
@@ -257,7 +269,7 @@ function renderGrid() {
   let list = PRODUCTS.filter(p => p.cat === cat && (!q || p.name.toLowerCase().includes(q)));
   if (sort === "low") list.sort((a, b) => a.price - b.price);
   if (sort === "high") list.sort((a, b) => b.price - a.price);
-  g.innerHTML = list.map(card).join("") || `<p class="note">Kichu paoa jay ni.</p>`;
+  g.innerHTML = list.map(card).join("") || `<p class="note">Nothing found.</p>`;
 }
 
 /* ---------- events ---------- */
@@ -266,12 +278,12 @@ function bindShop() {
     wish: () => open("wishBox"), cart: () => open("cartBox"), orders: () => open("ordersBox"), account: () => open("accountBox"),
     promo: () => { $("couponInput").value = "AUREL10"; applyCoupon(); open("cartBox"); },
     coupon: applyCoupon, place: placeOrder,
-    copy: () => { navigator.clipboard?.writeText(CONFIG.bkashNumber).catch(() => {}); toast("bKash number copy holo"); },
+    copy: () => { navigator.clipboard?.writeText(CONFIG.bkashNumber).catch(() => {}); toast("bKash number copied"); },
     saveAccount: () => {
       const name = $("aName").value.trim(), email = $("aEmail").value.trim();
-      if (!name || !email) return toast("Naam ar email din.");
+      if (!name || !email) return toast("Please enter your name and email.");
       write("aurel_user", { name, email }); $("accountBtn").textContent = name.split(" ")[0]; $("cName").value = name;
-      close($("accountBox")); toast("Account save holo");
+      close($("accountBox")); toast("Account saved");
     }
   };
   document.addEventListener("click", e => {
@@ -300,20 +312,20 @@ function bindShop() {
   });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
-    const top = [...document.querySelectorAll(".overlay.open")].pop();
+    const top = [...document.querySelectorAll(".overlay.open:not(.mini)")].pop() || document.querySelector(".overlay.open");
     if (top) top.id === "tryBox" ? closeTryOn() : close(top);
   });
   $("cArea").onchange = renderCart;
   document.querySelectorAll('input[name="pay"]').forEach(r => r.onchange = () => {
     $("bkashFields").style.display = r.value === "bkash" ? "block" : "none";
-    $("placeBtn").textContent = r.value === "messenger" ? "Messenger e Order din" : "Submit Order";
+    $("placeBtn").textContent = r.value === "messenger" ? "Order on Messenger" : "Submit Order";
   });
 }
 
 buildChrome();
 bindShop();
 const user = read("aurel_user", null);
-if (user) { $("accountBtn").textContent = user.name.split(" ")[0]; $("cName").value = user.name; }
+if (user && typeof user.name === "string") { $("accountBtn").textContent = user.name.split(" ")[0]; $("cName").value = user.name; }
 if (coupon) { $("couponInput").value = coupon; }
 renderCart(); renderWish(); renderOrders();
 if ($("grid")) { $("search").oninput = renderGrid; $("sort").onchange = renderGrid; renderGrid(); }

@@ -1,4 +1,4 @@
-/* Home Living: warm off-white, boro headline, gol kona card */
+/* Home Living: warm off-white, large headline, rounded cards */
 body[data-page="home-living"]{background:#f1ede6}
 .f{max-width:1180px;margin:0 auto;padding:0 18px}
 .f-intro{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;padding:42px 0 26px}

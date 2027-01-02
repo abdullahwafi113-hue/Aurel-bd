@@ -1,6 +1,6 @@
-/* Clothing page: full screen rail (Men, Women) + "look" view (boro kore dekha, samne/pichon ghurano) */
+/* Clothing page: full screen rail (Men, Women) + "look" view (enlarged, turn front/back) */
 
-/* jama onujayi piche-r rong: [background, boro lekhar rong, saadharon lekhar rong] */
+/* background colours per garment: [background, big word colour, text colour] */
 const THEMES = {
   red: ["#a8443a", "#f3e7d6", "#fff8ee"], mustard: ["#e0a24b", "#231c14", "#231c14"], forest: ["#24433b", "#e9e4d6", "#f4f0e6"],
   ink: ["#232733", "#e6e2da", "#f4f1ea"], clay: ["#dc8a5f", "#2a1b12", "#24160e"], sage: ["#b7c8b8", "#f7f5ee", "#1d261f"],
@@ -17,9 +17,9 @@ const LOOKS = {
 };
 const WORDS = {
   cream: "SELVEDGE", olive: "OLIVE", terracotta: "TERRA", white: "WHITE", navy: "OXFORD", charcoal: "CHARCOAL", maroon: "MAROON", sky: "SKY",
-  panjabi: "NOKSHI", "pj-ivory": "IVORY", "pj-navy": "NAVY", "pj-green": "BOTTLE", tshirt: "EVERYDAY", "ts-white": "WHITE", "ts-black": "BLACK", "ts-rust": "RUST",
+  panjabi: "HERITAGE", "pj-ivory": "IVORY", "pj-navy": "NAVY", "pj-green": "BOTTLE", tshirt: "EVERYDAY", "ts-white": "WHITE", "ts-black": "BLACK", "ts-rust": "RUST",
   sred: "KATAN", "s-emerald": "EMERALD", "s-royal": "ROYAL", spink: "BLUSH", "s-mint": "MINT", "s-lilac": "LILAC",
-  salwar: "PANNA", "sk-wine": "WINE", "sk-navy": "NAVY", "sk-mustard": "SHORSHE", top: "PEPLUM", "tp-ivory": "IVORY", "tp-teal": "TEAL", "tp-black": "BLACK"
+  salwar: "EMERALD", "sk-wine": "WINE", "sk-navy": "NAVY", "sk-mustard": "MUSTARD", top: "PEPLUM", "tp-ivory": "IVORY", "tp-teal": "TEAL", "tp-black": "BLACK"
 };
 const themeOf = id => THEMES[LOOKS[id] || "sand"];
 const paint = (el, id) => { const [bg, word, ink] = themeOf(id); el.style.setProperty("--bg-look", bg); el.style.setProperty("--word", word); el.style.setProperty("--ink-look", ink); };
@@ -30,11 +30,11 @@ const rails = [];
 document.querySelectorAll(".rack").forEach(sec => {
   const bar = sec.querySelector(".rack-bar"), word = sec.querySelector(".rack-word"), tabs = [...sec.querySelectorAll(".rack-tab")];
   let list = [], type, shown = "";
-  /* boro lekha ta jotota jayga ache totota boro */
+  /* size the big word to the space available */
   const fit = () => {
     word.style.fontSize = "100px";
     const box = word.parentElement, w = word.offsetWidth || 1;
-    const small = box.clientWidth < 700; // phone e lekha ta jamar upore thake, jate pora jay
+    const small = box.clientWidth < 700; // on phones the word sits above the garment so it stays readable
     word.style.fontSize = Math.min(100 * box.clientWidth * (small ? .68 : .97) / w, box.clientHeight * (small ? .17 : .8)) + "px";
   };
   addEventListener("resize", fit); document.fonts?.ready.then(fit); document.fonts?.addEventListener("loadingdone", fit);
@@ -55,9 +55,9 @@ document.querySelectorAll(".rack").forEach(sec => {
         <div class="rb-name"><b>${esc(p.name)}</b><span>${esc(p.color)} • ${i + 1}/${list.length}${p.sample ? " • Sample" : ""}</span></div>
         <div class="rb-price">${tk(p.price)}</div>
         <div class="rb-actions">
-          <button class="pill solid" data-look="${p.id}">Size bachun</button>
-          ${HAS_BACK(p) ? `<button class="pill" data-look="${p.id}" data-back="1">Pichon dekhun</button>` : `<button class="pill" data-look="${p.id}">Boro kore dekhun</button>`}
-          ${p.tryon ? `<button class="pill" data-try="${p.id}">📷 Try-on</button>` : ""}
+          <button class="pill solid" data-look="${p.id}">Choose size</button>
+          ${HAS_BACK(p) ? `<button class="pill" data-look="${p.id}" data-back="1">See back</button>` : `<button class="pill" data-look="${p.id}">View closer</button>`}
+          ${p.tryon ? `<button class="pill" data-try="${p.id}">✦ Try-On</button>` : ""}
         </div>`;
     }
   });
@@ -66,7 +66,7 @@ document.querySelectorAll(".rack").forEach(sec => {
     tabs.forEach(c => c.classList.toggle("active", c.dataset.type === t));
     const i = list.findIndex(p => p.id === id);
     rail.set(list, t, i >= 0 ? i : Math.min(1, list.length - 1))
-      .catch(() => { bar.innerHTML = `<div class="rb-name"><b>Chobi load hoy ni</b><span>images folder ta upload hoyeche kina dekhun.</span></div>`; });
+      .catch(() => { bar.innerHTML = `<div class="rb-name"><b>Images did not load</b><span>Check your connection and refresh the page.</span></div>`; });
   }
   tabs.forEach(c => c.onclick = () => show(c.dataset.type));
   sec.querySelector(".prev").onclick = () => rail.go(rail.index - 1);
@@ -83,9 +83,9 @@ document.addEventListener("aurel:pick", e => rails.forEach(r => { const i = r.fi
 /* ---------- look view ---------- */
 document.body.insertAdjacentHTML("beforeend", `
 <div class="overlay look" id="look" role="dialog" aria-modal="true">
-  <button class="look-back" data-close>← Rail e fire jan</button>
+  <button class="look-back" data-close>← Back to the rail</button>
   <div class="look-grid">
-    <div class="look-stage"><canvas id="lookCanvas" aria-label="Kapor. Tene ghuran."></canvas></div>
+    <div class="look-stage"><canvas id="lookCanvas" aria-label="Garment. Drag to turn."></canvas></div>
     <div class="look-info" id="lookInfo"></div>
   </div>
 </div>`);
@@ -106,9 +106,9 @@ async function openLook(id, rail, showBack) {
     const [f, b] = await Promise.all([loadImage(p.img), HAS_BACK(p) ? loadImage(`images/b-${p.id}.webp`).catch(() => null) : null]);
     if (L.p !== p) return;
     L.front = f; L.back = b; sizeCanvas(); loop();
-  } catch (_) { toast("Chobi load hoy ni"); }
+  } catch (_) { toast("Image did not load"); }
 }
-/* rail theke jama ta urey boro hoye ashe */
+/* the garment flies from the rail into the large view */
 function flyIn(p, from) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ghost = new Image(), stage = cv.getBoundingClientRect();
@@ -129,16 +129,16 @@ function renderLookInfo() {
   $("lookInfo").innerHTML = `
     <h2>${esc(p.name)}</h2>
     <div class="look-sub">${esc(p.color)} • ${esc(p.fabric)}</div>
-    <div class="look-price">${tk(p.price)}${p.sample ? ` <span>Sample • demo chobi</span>` : ""}</div>
-    ${HAS_BACK(p) ? `<div class="sides"><button data-side="0" class="${L.goal ? "" : "active"}">Samne</button><button data-side="180" class="${L.goal ? "active" : ""}">Pichone</button><small>ba tene ghuran</small></div>` : ""}
+    <div class="look-price">${tk(p.price)}${p.sample ? ` <span>Sample • demo photo</span>` : ""}</div>
+    ${HAS_BACK(p) ? `<div class="sides"><button data-side="0" class="${L.goal ? "" : "active"}">Front</button><button data-side="180" class="${L.goal ? "active" : ""}">Back</button><small>or drag to turn</small></div>` : ""}
     <p class="look-desc">${esc(p.desc)}</p>
     <div class="look-row">${p.family.map(f => `<button class="sw ${f === p.id ? "active" : ""}" style="background:${byId(f).hex}" data-swap="${f}" aria-label="${esc(byId(f).color)}"></button>`).join("")}</div>
     <div class="look-row">${p.sizes.map(s => `<button class="size ${s === size ? "active" : ""}" data-size="${s}" data-for="${p.id}">${s}</button>`).join("")}</div>
     <table><tr>${chart.cols.map(c => `<th>${c}</th>`).join("")}</tr>${Object.entries(chart.rows).map(([k, r]) => `<tr data-row="${k}" class="${k === size ? "on" : ""}"><td>${k}</td>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</table>
-    <div class="look-note">Maap inch e (namuna chart).</div>
+    <div class="look-note">Measurements in inches (sample chart).</div>
     <div class="look-row"><button class="pill solid grow" data-add="${p.id}">Add to Cart — ${tk(p.price)}</button><button class="pill" data-wishbtn="${p.id}" aria-label="Wishlist"><span data-wish="${p.id}">${wish.includes(p.id) ? "♥" : "♡"}</span></button></div>
-    <div class="look-row"><button class="pill grow" data-buy="${p.id}">Ekhoni Order</button>${p.tryon ? `<button class="pill grow" data-try="${p.id}">📷 Virtual Try-On</button>` : ""}</div>
-    <div class="look-pay"><b>Payment</b> bKash Send Money: ${CONFIG.bkashNumber} (Ref: ${esc(CONFIG.bkashRef)}) • Cash on Delivery • Messenger<br>Delivery: Dhaka ৳60, baire ৳120 (৳1,000+ free)</div>`;
+    <div class="look-row"><button class="pill grow" data-buy="${p.id}">Order Now</button>${p.tryon ? `<button class="pill grow" data-try="${p.id}">✦ Virtual Try-On</button>` : ""}</div>
+    <div class="look-pay"><b>Payment</b> bKash Send Money: ${CONFIG.bkashNumber} (Ref: ${esc(CONFIG.bkashRef)}) • Cash on Delivery • Messenger<br>Delivery: Dhaka ৳60, outside ৳120 (৳1,000+ free)</div>`;
 }
 function sizeCanvas() {
   const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
@@ -151,7 +151,7 @@ function drawLook(t) {
   const im = isBack ? L.back : front;
   const k = Math.min(L.W * .86 / front.width, L.H * .9 / front.height);
   const w = front.width * k, h = front.height * k;
-  const depth = Math.abs(c), sw = w * (.16 + .84 * depth); // pash theke dekhle shoru
+  const depth = Math.abs(c), sw = w * (.16 + .84 * depth); // narrower when seen side-on
   const sway = L.drag ? 0 : Math.sin(t * 1.1) * .006;
   const hx = L.p.hx || .5;
   cg.setTransform(L.d, 0, 0, L.d, 0, 0); cg.clearRect(0, 0, L.W, L.H);
@@ -159,7 +159,7 @@ function drawLook(t) {
   cg.save(); cg.translate(x, y); cg.rotate(sway);
   cg.shadowColor = "rgba(0,0,0,.34)"; cg.shadowBlur = 34 * L.d; cg.shadowOffsetX = 30 * L.d; cg.shadowOffsetY = 24 * L.d;
   const bulge = Math.sin(rad) * w * .035;
-  // ghorar shomoy niche-r dik ektu pichhiye thake
+  // the hem lags slightly while turning
   const N = 30, iw = im.width, ih = im.height, hook = isBack ? 1 - hx : hx;
   const off = q => bulge * q * q;
   const flat = document.createElement("canvas"); flat.width = Math.ceil((sw + Math.abs(bulge) * 2) * L.d) + 4; flat.height = Math.ceil(h * L.d) + 4;
@@ -171,7 +171,7 @@ function drawLook(t) {
     f.drawImage(im, 0, a * ih, iw, ih / N + (s < N - 1 ? 1 : 0), 0, 0, sw, dh + (s < N - 1 ? .7 : 0));
     f.restore();
   }
-  if (depth < .98) { // kat hole alo kome
+  if (depth < .98) { // darken as it turns away
     f.globalCompositeOperation = "source-atop"; f.fillStyle = `rgba(10,6,4,${.42 * (1 - depth)})`; f.fillRect(0, 0, flat.width, flat.height);
   }
   cg.drawImage(flat, -sw * hook - pad, 0, flat.width / L.d, flat.height / L.d);
@@ -190,7 +190,7 @@ function loop() {
   L.raf = requestAnimationFrame(step);
 }
 function setSide(deg) {
-  // shobcheye kache-r dik diye ghure
+  // turn the shortest way
   const turns = Math.round((L.angle - deg) / 360);
   L.goal = deg + turns * 360;
   $("lookInfo").querySelectorAll("[data-side]").forEach(b => b.classList.toggle("active", +b.dataset.side === deg));
@@ -199,7 +199,7 @@ cv.onpointerdown = e => { L.drag = { x: e.clientX, a: L.angle }; try { cv.setPoi
 cv.onpointermove = e => {
   if (!L.drag) return;
   const delta = (e.clientX - L.drag.x) * .7;
-  L.angle = L.back ? L.drag.a + delta : L.drag.a + Math.max(-38, Math.min(38, delta * .4)); // pichoner chobi na thakle shudhu ektu kat
+  L.angle = L.back ? L.drag.a + delta : L.drag.a + Math.max(-38, Math.min(38, delta * .4)); // without a back photo only tilt a little
 };
 cv.onpointerup = cv.onpointercancel = () => {
   if (!L.drag) return;
