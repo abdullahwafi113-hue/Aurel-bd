@@ -1,0 +1,20 @@
+# Aurel BD
+
+> Online store in Bashabo, Dhaka, Bangladesh, selling clothing, bags, jewellery, electronics and home decor. Payment by bKash Send Money or Cash on Delivery. Products marked "Sample" on the site are demo items that cannot be paid for.
+
+## Pages
+
+- [Aurel BD — Shop Smart. Live Better.](https://aurel-bd.vercel.app/): Aurel BD is an online store in Dhaka for clothing, bags, jewellery, electronics and home decor. bKash and Cash on Delivery.
+- [Men & Women Clothing — Aurel BD](https://aurel-bd.vercel.app/clothing.html): Browse shirts, panjabi, T-shirts, sarees, salwar kameez and tops on a sliding hanger rail, with size charts and virtual try-on.
+- [Bags with 360° View — Aurel BD](https://aurel-bd.vercel.app/bags.html): Satchels, crossbody bags, totes and backpacks. Turn bags around in 360° before you order.
+- [Jewellery: Necklaces & Jhumka — Aurel BD](https://aurel-bd.vercel.app/jewellery.html): Necklaces and jhumka earrings in gold, silver and rose tones for every day and festive days.
+- [Electronics — Aurel BD](https://aurel-bd.vercel.app/electronics.html): Headphones, chargers and everyday electronics from Aurel BD, Dhaka.
+- [Home Living & Decor — Aurel BD](https://aurel-bd.vercel.app/home-living.html): Table lamps, vases, cushions and throws for a calm, tidy home.
+- [Frequently Asked Questions — Aurel BD](https://aurel-bd.vercel.app/faq.html): Answers about delivery charges, payment, returns, sizes, virtual try-on and orders at Aurel BD.
+- [Contact Us — Aurel BD](https://aurel-bd.vercel.app/contact.html): Send Aurel BD a message, or reach us on Facebook Messenger. Bashabo, Dhaka.
+- [Privacy Policy — Aurel BD](https://aurel-bd.vercel.app/privacy.html): What information Aurel BD collects, why, who receives it, and your choices.
+
+## Contact
+
+- [Facebook page](https://www.facebook.com/aurelbdstore)
+- [Messenger](https://m.me/aurelbdstore)

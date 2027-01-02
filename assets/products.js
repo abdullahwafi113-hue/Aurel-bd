@@ -14,7 +14,9 @@ const CONFIG = {
      so nobody pays for an item you do not stock.
      After adding real products set sample:false on each one,
      or set this to false. */
-  blockSampleOrders: true
+  blockSampleOrders: true,
+  /* Google Analytics: paste your Measurement ID (looks like "G-XXXXXXXXXX"). Empty = off. */
+  gaId: ""
 };
 
 /* Size chart (inches) — SAMPLE measurements. Replace with your real ones. */

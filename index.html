@@ -4,10 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aurel BD — Shop Smart. Live Better.</title>
+<meta name="description" content="Aurel BD is an online store in Dhaka for clothing, bags, jewellery, electronics and home decor. bKash and Cash on Delivery.">
+<link rel="canonical" href="https://aurel-bd.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurel BD">
+<meta property="og:title" content="Aurel BD — Shop Smart. Live Better.">
+<meta property="og:description" content="Aurel BD is an online store in Dhaka for clothing, bags, jewellery, electronics and home decor. bKash and Cash on Delivery.">
+<meta property="og:url" content="https://aurel-bd.vercel.app/">
+<meta property="og:image" content="https://aurel-bd.vercel.app/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aurel BD: clothing on hangers, bags and jewellery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d1c1a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/bot.css">
+<link rel="stylesheet" href="assets/pages.css">
 <link rel="stylesheet" href="assets/welcome.css">
 </head>
 <body data-page="home">
@@ -35,7 +51,7 @@
 <section class="hero">
   <div class="hero-kicker">New Season 2027 • Dhaka, Bangladesh</div>
   <div class="word serif">AUREL</div>
-  <div class="hero-rail"><img src="images/g-olive.webp" alt=""><img src="images/g-panjabi.webp" alt=""><img src="images/g-cream.webp" alt=""><img src="images/g-navy.webp" alt=""><img src="images/g-charcoal.webp" alt=""></div>
+  <div class="hero-rail"><img src="images/g-olive.webp" alt="Olive work shirt on a hanger"><img src="images/g-panjabi.webp" alt="Maroon embroidered panjabi on a hanger"><img src="images/g-cream.webp" alt="Cream work shirt on a hanger"><img src="images/g-navy.webp" alt="Navy Oxford shirt on a hanger"><img src="images/g-charcoal.webp" alt="Charcoal Oxford shirt on a hanger"></div>
   <h1 class="hero-title">Shop smart. Live better.</h1>
   <p>Premium fashion, bags, jewellery, electronics and home living, all in one place.</p>
   <div class="hero-cta"><a class="btn" href="clothing.html">Explore Collection →</a><button class="btn ghost" data-try="cream">✦ Try it on</button></div>
@@ -43,12 +59,13 @@
 </section>
 <div class="wrap">
   <div class="tiles">
-    <a class="tile" href="clothing.html"><img src="images/g-panjabi.webp" alt=""><b>Clothing</b><small>Hanger studio &amp; try-on</small></a>
-    <a class="tile" href="bags.html"><img src="images/spin-tan-0.webp" alt=""><b>Bags • 360°</b><small>Turn them around</small></a>
-    <a class="tile" href="jewellery.html"><img src="images/c-jhumka.webp" alt=""><b>Jewellery</b><small>Everyday sparkle</small></a>
-    <a class="tile" href="electronics.html"><img src="images/headphones.webp" alt=""><b>Electronics</b><small>Sound &amp; power</small></a>
-    <a class="tile" href="home-living.html"><img src="images/c-lamp.webp" alt=""><b>Home Living</b><small>Calm corners</small></a>
+    <a class="tile" href="clothing.html"><img src="images/g-panjabi.webp" alt="Maroon embroidered panjabi on a hanger"><b>Clothing</b><small>Hanger studio &amp; try-on</small></a>
+    <a class="tile" href="bags.html"><img src="images/spin-tan-0.webp" alt="Tan satchel bag"><b>Bags • 360°</b><small>Turn them around</small></a>
+    <a class="tile" href="jewellery.html"><img src="images/c-jhumka.webp" alt="Gold-tone jhumka earrings"><b>Jewellery</b><small>Everyday sparkle</small></a>
+    <a class="tile" href="electronics.html"><img src="images/headphones.webp" alt="Wireless headphones"><b>Electronics</b><small>Sound &amp; power</small></a>
+    <a class="tile" href="home-living.html"><img src="images/c-lamp.webp" alt="Ceramic table lamp"><b>Home Living</b><small>Calm corners</small></a>
   </div>
+  <section class="sec" id="reviews"><h2>Customer reviews</h2><div class="review-grid" id="reviewGrid"></div></section>
   <section class="sec"><div class="info-grid">
     <div class="info-card"><h3>Delivery</h3><p>Free on orders over ৳1,000. Otherwise ৳60 inside Dhaka, ৳120 outside.</p></div>
     <div class="info-card"><h3>Payment</h3><p>bKash Send Money and Cash on Delivery.</p></div>
@@ -61,6 +78,8 @@
 <script src="assets/shop.js"></script>
 <script src="assets/tryon.js"></script>
 <script src="assets/home.js"></script>
+<script src="assets/reviews.js"></script>
+<script src="assets/analytics.js"></script>
 <script src="assets/bot.js"></script>
 </body>
 </html>

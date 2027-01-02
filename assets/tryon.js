@@ -320,7 +320,7 @@ async function openTryOn(p) {
       <div class="try-side">
         <div class="try-title"><b id="tryName"></b><span id="tryPrice"></span></div>
         <div class="note" id="tryStatus" role="status">Starting…</div>
-        <div class="try-strip" aria-label="Choose a garment">${list.map(x => `<button data-garment="${esc(x.id)}" aria-label="${esc(label(x))}"><img src="${x.img}" alt="" loading="lazy"></button>`).join("")}</div>
+        <div class="try-strip" aria-label="Choose a garment">${list.map(x => `<button data-garment="${esc(x.id)}" aria-label="${esc(label(x))}"><img src="${x.img}" alt="${esc(label(x))}" loading="lazy"></button>`).join("")}</div>
         <div class="row" id="trySizes"></div>
         <div class="row"><button class="btn" id="tryAdd" data-add="">Add to Cart</button></div>
         <div class="row"><button class="btn ghost" id="tryCam">📷 Camera</button><label class="btn ghost">🖼 Upload photo<input type="file" accept="image/*" id="tryFile" hidden></label><button class="btn ghost" id="trySave">⬇ Save</button></div>

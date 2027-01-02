@@ -37,6 +37,8 @@ function buildChrome() {
     <div><h4>Aurel BD</h4><p>Bashabo, Dhaka • Shop Smart. Live Better.</p></div>
     <div><h4>Delivery & return</h4><p>Free delivery over ৳1,000. Otherwise ৳60 in Dhaka, ৳120 outside.<br>7-day return policy.</p></div>
     <div><h4>Payment</h4><p>bKash: <strong>${CONFIG.bkashNumber}</strong> (Ref: ${esc(CONFIG.bkashRef)})<br>Cash on Delivery</p></div>
+    <div><h4>Shop</h4><a href="clothing.html">Clothing</a><a href="bags.html">Bags</a><a href="jewellery.html">Jewellery</a><a href="electronics.html">Electronics</a><a href="home-living.html">Home Living</a></div>
+    <div><h4>Information</h4><a href="faq.html">FAQ</a><a href="contact.html">Contact us</a><a href="privacy.html">Privacy Policy</a><a href="index.html#reviews">Customer reviews</a></div>
     <div><h4>Contact</h4>
       <a href="${CONFIG.fbPageUrl}" target="_blank" rel="noopener noreferrer">Our Facebook Page</a>
       <a href="https://m.me/${CONFIG.fbUsername}" target="_blank" rel="noopener noreferrer">Messenger</a>
@@ -107,6 +109,7 @@ function addToCart(id, size) {
   const found = cart.find(c => c.id === id && c.variant === variant);
   if (found) found.qty = Math.min(99, found.qty + 1); else cart.push({ id, variant, qty: 1 });
   write("aurel_cart", cart); renderCart();
+  window.track?.("add_to_cart", { currency: "BDT", value: p.price, items: [{ item_id: p.id }] });
   toast(`${p.name} added to cart`);
 }
 function toggleWish(id) {
@@ -127,7 +130,7 @@ function renderCart() {
   $("cartCount").textContent = cart.reduce((s, c) => s + c.qty, 0);
   $("cartList").innerHTML = cart.length ? cart.map((c, i) => {
     const p = byId(c.id);
-    return `<div class="item"><img src="${p.img}" alt=""><div class="grow"><strong>${esc(label(p))}</strong><div class="note">${esc(c.variant)} • ${tk(p.price)}${p.sample ? " • sample" : ""}</div></div>
+    return `<div class="item"><img src="${p.img}" alt="${esc(label(p))}"><div class="grow"><strong>${esc(label(p))}</strong><div class="note">${esc(c.variant)} • ${tk(p.price)}${p.sample ? " • sample" : ""}</div></div>
       <button class="qty" data-qty="${i}" data-d="-1">−</button><strong>${c.qty}</strong><button class="qty" data-qty="${i}" data-d="1">+</button></div>`;
   }).join("") : `<p class="note" style="margin:12px 0">Your cart is empty.</p>`;
   const s = summary();
@@ -138,7 +141,7 @@ function renderWish() {
   $("wishCount").textContent = wish.length;
   $("wishList").innerHTML = wish.length ? wish.map(id => {
     const p = byId(id);
-    return `<div class="item"><img src="${p.img}" alt=""><div class="grow"><strong>${esc(label(p))}</strong><div>${tk(p.price)}</div></div>
+    return `<div class="item"><img src="${p.img}" alt="${esc(label(p))}"><div class="grow"><strong>${esc(label(p))}</strong><div>${tk(p.price)}</div></div>
       <button class="btn ghost" data-open="${id}">View</button></div>`;
   }).join("") : `<p class="note">Nothing saved yet.</p>`;
 }
@@ -204,7 +207,9 @@ async function placeOrder() {
   write("aurel_orders", orders);
   cart = []; coupon = ""; write("aurel_cart", cart); write("aurel_coupon", ""); $("couponInput").value = ""; $("couponStatus").textContent = "";
   renderCart(); renderOrders();
-  out.className = "msg"; out.textContent = `We received order ${id}. ${status}.`;
+  window.track?.("order_submitted", { currency: "BDT", value: s.total });
+  try { sessionStorage.setItem("aurel_thanks", JSON.stringify({ type: "order", id, total: s.total, status })); } catch (_) {}
+  location.href = "thank-you.html";
 }
 
 /* ---------- product details + 360° ---------- */

@@ -59,7 +59,7 @@
     return PRODUCTS.filter(p => (!kind || kind[1](p)) && (!colour || (p.color || "").toLowerCase() === colour) && p.price <= max);
   }
   function products(found) {
-    const items = found.slice(0, 4).map(p => `<div class="chat-item"><img src="${p.img}" alt=""><div><b>${esc(label(p))}</b><span>${tk(p.price)}${p.sample ? " • sample" : ""}</span>
+    const items = found.slice(0, 4).map(p => `<div class="chat-item"><img src="${p.img}" alt="${esc(label(p))}"><div><b>${esc(label(p))}</b><span>${tk(p.price)}${p.sample ? " • sample" : ""}</span>
       <div><button class="chat-btn" data-open="${p.id}">${p.sizes.length > 1 ? "Choose size" : "View"}</button>${p.sizes.length > 1 ? "" : `<button class="chat-btn" data-add="${p.id}">Add</button>`}${p.tryon ? `<button class="chat-btn" data-try="${p.id}">✦ Try-On</button>` : ""}</div></div></div>`).join("");
     say(`${found.length > 4 ? `I found ${found.length}. Here are four:` : "Here you go:"}${items}`);
   }
@@ -96,6 +96,8 @@
   function local(q) {
     if (/^(hi|hello|hey|salam|assalamu)\b/.test(q)) return say("Hello! What can I help you with?"), true;
     if (/\bthank(s| you)\b/.test(q)) return say("You are welcome. Happy shopping!"), true;
+    if (/\bprivacy\b|\bmy data\b|\bcookies?\b/.test(q)) return say(`Here is how we handle your information.<br><a class="chat-btn" href="privacy.html">Privacy Policy</a>`), true;
+    if (/\bfaq\b|\bquestions\b/.test(q)) return say(`<a class="chat-btn" href="faq.html">Read the FAQ</a>`), true;
     if (/\b(person|human|agent|owner|complain|complaint|refund|broken|damaged|wrong item|messenger|contact)\b/.test(q)) return say(`Our team will help you on Messenger.<br>${human}`), true;
     if (/\b(track|status|where is|my orders?)\b/.test(q)) {
       return say(orders.length
